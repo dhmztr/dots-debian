@@ -354,6 +354,16 @@ screenUnderMouse MotionEvent {ev_window = w, ev_x = x, ev_y = y} = do
   pure (All True)
 screenUnderMouse _ = pure (All True)
 
+-- The pointer follows the focus only when a window has it. With nothing
+-- focused, updatePointer sent the pointer to the middle of the "current"
+-- screen; the warp's motion event made screenUnderMouse switch screens, which
+-- warped again: on two monitors the pointer bounced between their centres
+-- and the mouse seemed dead until the first window opened.
+pointerFollowsFocus :: X ()
+pointerFollowsFocus = do
+  focused <- gets (W.peek . windowset)
+  when (focused /= Nothing) $ updatePointer (0.5, 0.5) (0, 0)
+
 -- ---- bar state ---------------------------------------------------------------
 -- Published as JSON in the _XMONAD_LOG property of the root window on every
 -- change; quickshell reads it with `xprop -spy` (quickshell/Xmonad.qml).
@@ -484,7 +494,7 @@ main = do
           -- the focused window, unless it is already inside it. Focus and
           -- pointer then always agree, so super+f, super+shift+c etc. never
           -- hit a different window than the one under the mouse.
-          logHook = barLog >> updatePointer (0.5, 0.5) (0, 0)
+          logHook = barLog >> pointerFollowsFocus
         , -- swallowing: a GUI program started from a wezterm window takes the
           -- terminal's place until it exits (image viewer, PDF, ...)
           handleEventHook =
