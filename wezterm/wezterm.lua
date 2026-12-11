@@ -21,9 +21,10 @@ config.check_for_updates = false
 config.default_cursor_style = 'SteadyBlock'
 
 -- render colours exactly like ghostty: bold text keeps its colour (ghostty
--- bold-is-bright = false), inactive panes are not dimmed or desaturated
+-- bold-is-bright = false). Inactive panes ARE dimmed and greyed (unlike
+-- ghostty) so the focused pane is obvious after alt+h/j/k/l
 config.bold_brightens_ansi_colors = 'No'
-config.inactive_pane_hsb = { hue = 1.0, saturation = 1.0, brightness = 1.0 }
+config.inactive_pane_hsb = { saturation = 0.6, brightness = 0.55 }
 config.foreground_text_hsb = { hue = 1.0, saturation = 1.0, brightness = 1.0 }
 
 -- palette (Rosé Pine, from wallust on the NixOS setup)
@@ -37,7 +38,7 @@ config.colors = {
   selection_fg = '#191724',
   selection_bg = '#e0def4',
   scrollbar_thumb = '#26233a',
-  split = '#6e6a86',
+  split = '#c4a7e7', -- pane divider in the accent colour
   ansi = {
     '#26233a', '#eb6f92', '#9ccfd8', '#f6c177',
     '#3986a6', '#c4a7e7', '#ebbcba', '#e0def4',
