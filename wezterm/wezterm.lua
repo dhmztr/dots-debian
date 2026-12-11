@@ -79,4 +79,22 @@ wezterm.on('open-uri', function(window, pane, uri)
   return false
 end)
 
+-- Panes like tmux, without a prefix: alt + one letter.
+--   alt+v / alt+s     split left|right / top|bottom (vim's :vsplit / :split)
+--   alt+h/j/k/l       focus the pane in that direction
+--   alt+shift+h/j/k/l resize it
+--   alt+z zoom (toggle), alt+x close
+-- (takes these alt keys from programs in the terminal, e.g. fish's alt+h/l/s)
+-- Listed in the key overview (super+s, quickshell/Help.qml); keep both in sync.
+local act = wezterm.action
+config.keys = config.keys or {}
+for k, d in pairs({ h = "Left", j = "Down", k = "Up", l = "Right" }) do
+  table.insert(config.keys, { key = k, mods = "ALT", action = act.ActivatePaneDirection(d) })
+  table.insert(config.keys, { key = k, mods = "ALT|SHIFT", action = act.AdjustPaneSize({ d, 5 }) })
+end
+table.insert(config.keys, { key = "v", mods = "ALT", action = act.SplitHorizontal({ domain = "CurrentPaneDomain" }) })
+table.insert(config.keys, { key = "s", mods = "ALT", action = act.SplitVertical({ domain = "CurrentPaneDomain" }) })
+table.insert(config.keys, { key = "z", mods = "ALT", action = act.TogglePaneZoomState })
+table.insert(config.keys, { key = "x", mods = "ALT", action = act.CloseCurrentPane({ confirm = false }) })
+
 return config
