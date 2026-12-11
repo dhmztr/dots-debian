@@ -78,6 +78,13 @@ FloatingWindow {
             { keys: ["pasek"], desc: "GitLab: klik lista MR, prawy klik odśwież" },
             { keys: ["ctrl+klik"], desc: "plik:linia w terminalu otwiera nvim" }
         ] },
+        { name: "WezTerm", icon: "\uf120", items: [
+            { keys: ["alt+v", "alt+s"], desc: "podział obok siebie / jeden nad drugim" },
+            { keys: ["alt+h/j/k/l"], desc: "panel w lewo / w dół / w górę / w prawo" },
+            { keys: ["alt+shift+h/j/k/l"], desc: "zmiana rozmiaru panelu" },
+            { keys: ["alt+z"], desc: "powiększ panel (drugi raz: z powrotem)" },
+            { keys: ["alt+x"], desc: "zamknij panel" }
+        ] },
         { name: "System", icon: "", items: [
             { keys: ["super+alt+w"], desc: "przeładuj: monitory, xmonad, pasek" },
             { keys: ["super+alt+l"], desc: "blokada ekranu" },

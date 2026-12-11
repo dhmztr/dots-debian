@@ -85,6 +85,7 @@ end)
 --   alt+shift+h/j/k/l resize it
 --   alt+z zoom (toggle), alt+x close
 -- (takes these alt keys from programs in the terminal, e.g. fish's alt+h/l/s)
+-- Listed in the key overview (super+s, quickshell/Help.qml); keep both in sync.
 local act = wezterm.action
 config.keys = config.keys or {}
 for k, d in pairs({ h = "Left", j = "Down", k = "Up", l = "Right" }) do
