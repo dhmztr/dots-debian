@@ -118,8 +118,24 @@ sudo apt install clipnotify sccache    # opcjonalne, patrz niżej
 Przeglądarka:
 
 ```sh
-sudo apt install qutebrowser python3-adblock mpv
+sudo apt install qutebrowser python3-adblock mpv keyutils
 ```
+
+Bitwarden w qutebrowserze (`,b`): skrypt `qute-bitwarden`, który przychodzi
+z qutebrowserem, i Bitwarden CLI (`bw`, nie ma go w apt):
+
+```sh
+npm install -g @bitwarden/cli      # albo binarka z bitwarden.com/download (CLI, Linux)
+bw config server https://vault.bitwarden.eu   # tylko gdy konto jest w EU / self-hosted
+bw login                           # raz; dalej wystarczy hasło główne w okienku
+```
+
+Na stronie z logowaniem: `,b` wyszukuje wpisy dla tej domeny, okienko
+quickshella daje wybór (przy jednym od razu wpisuje), wpisuje login i hasło. `,u` sam login,
+`,P` samo hasło, `,t` kod 2FA (TOTP). Hasło główne pada raz na godzinę
+(sejf jest wtedy odblokowany w keyringu jądra, `keyctl`). Okienka
+rysuje quickshell (`bin/qs-dmenu`, `quickshell/Dmenu.qml`): zamiennik
+dmenu / rofi dla skryptów, `printf 'a\nb\n' | qs-dmenu -p Wybierz`.
 
 **qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie Rosé
 Pine i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy
@@ -128,7 +144,7 @@ pisaniu, ciemne strony, blokowanie reklam (`python3-adblock`). Config w
 `o`/`O` otwórz (w tej / nowej karcie), `f` kliknij link literami, `H`/`L`
 wstecz / dalej, `J`/`K` następna / poprzednia karta, `d` zamknij kartę, `u`
 przywróć, `/` szukaj, `:` komendy, `xx` pokaż / schowaj karty, `,m` film ze
-strony w mpv, `,d` ciemny tryb strony on/off. Wyszukiwarki: `o g zapytanie`
+strony w mpv, `,d` ciemny tryb strony on/off, `,b` Bitwarden. Wyszukiwarki: `o g zapytanie`
 (Google), `gh`, `yt`, `w` (Wikipedia), `rs` (docs.rs), `deb`, `nix`, samo
 `o zapytanie` to DuckDuckGo. Hasła trzyma przeglądarka zewnętrzna albo
 menedżer haseł: qutebrowser nie ma własnego sejfu. `install.sh` ustawia go
