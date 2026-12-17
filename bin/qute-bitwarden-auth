@@ -84,6 +84,12 @@ def session_key():
     return key
 
 
+def uri_host(uri):
+    # Bitwarden accepts URIs without a scheme ("dev.example.com/path")
+    uri = (uri or "").strip()
+    return urlparse(uri if "://" in uri else "https://" + uri).hostname
+
+
 def main():
     url = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("QUTE_URL", "")
     if not urlparse(url).hostname:   # the prompt's address, from prompt-yank --sel
@@ -96,7 +102,8 @@ def main():
     if not key:
         message("error", "Bitwarden: vault not unlocked")
         return 1
-    listed = run(["bw", "list", "items", "--nointeraction", "--session", key, "--url", host])
+    listed = run(["bw", "list", "items", "--nointeraction", "--session", key,
+                  "--url", f"https://{host}/"])
     if listed.returncode != 0:
         message("error", "Bitwarden: " + (listed.stderr.strip() or "bw list failed"))
         return 1
@@ -105,6 +112,11 @@ def main():
     if not logins:
         message("warning", f"Bitwarden: no login for {host}")
         return 1
+    # bw matches by base domain, so gitlab.example.com logins come back for
+    # dev.example.com too: when some entry names this exact host, use only those
+    exact = [i for i in logins if any(uri_host(u.get("uri")) == host
+                                      for u in i["login"].get("uris") or [])]
+    logins = exact or logins
     chosen = logins[0]
     if len(logins) > 1:
         lines = [f"{i['name']} | {i['login'].get('username') or ''}" for i in logins]
@@ -113,6 +125,7 @@ def main():
             return 1
         chosen = logins[lines.index(picked.stdout.strip())]
     user = chosen["login"].get("username") or ""
+    message("info", f"Bitwarden: {chosen['name']} ({user})")
     qute("prompt-accept " + shlex.quote(f"{user}:{chosen['login']['password']}"))
     return 0
 
