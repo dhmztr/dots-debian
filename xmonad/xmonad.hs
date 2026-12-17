@@ -145,6 +145,10 @@ myKeys =
   , ("M-`", namedScratchpadAction scratchpads "term")
   , ("M-'", namedScratchpadAction scratchpads "term")
   , ("M-b", namedScratchpadAction scratchpads "btop")
+  , -- Bitwarden to the clipboard, entry picked by name (bin/bw-copy)
+    ("M-S-b", spawn "bw-copy")
+  , ("M-C-b", spawn "bw-copy user")
+  , ("M-M1-b", spawn "bw-copy totp")
   , -- session
     ("M-S-e", io exitSuccess)
   , ("M-M1-w", spawn reload)

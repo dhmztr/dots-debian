@@ -33,6 +33,8 @@ link lazygit    "$HOME/.config/lazygit"
 # only config.py: qutebrowser keeps bookmarks / quickmarks / autoconfig.yml in
 # the same directory and must not write them into the repo
 link qutebrowser/config.py "$HOME/.config/qutebrowser/config.py"
+# patched qute-bitwarden (,b): found before the packaged one
+link qutebrowser/userscripts/qute-bitwarden "$HOME/.local/share/qutebrowser/userscripts/qute-bitwarden"
 for f in "$repo"/bin/*; do
     link "bin/$(basename "$f")" "$HOME/.local/bin/$(basename "$f")"
 done

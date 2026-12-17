@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Copy a Bitwarden secret to the clipboard, picking the entry by name.
+
+  bw-copy            password   (super+shift+b)
+  bw-copy user       username   (super+ctrl+b)
+  bw-copy totp       2FA code   (super+alt+b)
+
+qs-dmenu lists every login as "name | username"; type to filter. The secret
+goes to the CLIPBOARD, stays out of cliphist's history (its hash is left in
+~/.cache/cliphist/.skip), and is cleared after CLEAR_AFTER seconds unless
+something else was copied meanwhile. The vault session is the one
+qute-bitwarden keeps in the kernel keyring (keyctl "bw_session"); when it has
+expired the master password is asked in qs-dmenu.
+"""
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+
+AUTO_LOCK = 3600
+CLEAR_AFTER = 45
+SKIP = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"),
+                    "cliphist", ".skip")
+
+
+def run(args, **kw):
+    return subprocess.run(args, text=True, capture_output=True, **kw)
+
+
+def notify(text, urgency="normal"):
+    subprocess.run(["notify-send", "-u", urgency, "-t", "3000", "Bitwarden", text],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def session_key():
+    found = run(["keyctl", "request", "user", "bw_session"])
+    if found.returncode == 0:
+        key = run(["keyctl", "pipe", found.stdout.strip()]).stdout.strip()
+        if key:
+            return key
+    asked = run(["qs-dmenu", "-p", "Bitwarden", "--password"])
+    if asked.returncode != 0 or not asked.stdout.strip():
+        return None
+    unlocked = run(["bw", "unlock", "--raw", "--passwordenv", "BW_MASTERPASS"],
+                   env={**os.environ, "BW_MASTERPASS": asked.stdout.rstrip("\n")})
+    key = unlocked.stdout.strip()
+    if unlocked.returncode != 0 or not key:
+        return None
+    added = run(["keyctl", "add", "user", "bw_session", key, "@u"])
+    if added.returncode == 0:
+        run(["keyctl", "timeout", added.stdout.strip(), str(AUTO_LOCK)])
+    return key
+
+
+def clipboard():
+    return subprocess.run(["xclip", "-o", "-selection", "clipboard"],
+                          capture_output=True).stdout
+
+
+def copy(data):
+    # cliphist reads the hash before it stores anything: the secret never
+    # reaches its history
+    os.makedirs(os.path.dirname(SKIP), exist_ok=True)
+    fd = os.open(SKIP, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(hashlib.sha1(data).hexdigest() + "\n")
+    # xclip keeps serving the selection in the background: no pipes to it
+    subprocess.run(["xclip", "-selection", "clipboard", "-i"], input=data,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def clear_later(data):
+    if os.fork():
+        return
+    os.setsid()
+    if os.fork():
+        os._exit(0)
+    null = os.open(os.devnull, os.O_RDWR)   # let go of the caller's terminal / pipes
+    for fd in (0, 1, 2):
+        os.dup2(null, fd)
+    time.sleep(CLEAR_AFTER)
+    if clipboard() == data:   # leave it alone if something else was copied
+        subprocess.run(["xclip", "-selection", "clipboard", "-i"], input=b"",
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    os._exit(0)
+
+
+def main():
+    what = sys.argv[1] if len(sys.argv) > 1 else "password"
+    if what not in ("password", "user", "totp"):
+        sys.exit(__doc__)
+    key = session_key()
+    if not key:
+        notify("sejf nie odblokowany", "critical")
+        return 1
+    listed = run(["bw", "list", "items", "--nointeraction", "--session", key])
+    if listed.returncode != 0:
+        notify(listed.stderr.strip() or "bw list nie działa", "critical")
+        return 1
+    items = [i for i in json.loads(listed.stdout or "[]") if i.get("login")]
+    if what == "totp":
+        items = [i for i in items if i["login"].get("totp")]
+    items.sort(key=lambda i: i["name"].lower())
+    if not items:
+        notify("brak wpisów")
+        return 1
+    lines = [f"{i['name']} | {i['login'].get('username') or ''}" for i in items]
+    prompt = {"password": "Hasło", "user": "Login", "totp": "2FA"}[what]
+    picked = run(["qs-dmenu", "-p", prompt], input="\n".join(lines) + "\n")
+    if picked.returncode != 0 or picked.stdout.strip() not in lines:
+        return 1
+    item = items[lines.index(picked.stdout.strip())]
+    if what == "password":
+        secret = item["login"].get("password") or ""
+    elif what == "user":
+        secret = item["login"].get("username") or ""
+    else:
+        got = run(["bw", "get", "totp", item["id"], "--nointeraction", "--session", key])
+        secret = got.stdout.strip() if got.returncode == 0 else ""
+    if not secret:
+        notify(f"{item['name']}: brak ({prompt.lower()})")
+        return 1
+    data = secret.encode()
+    copy(data)
+    if what == "user":
+        notify(f"{item['name']}: login skopiowany")
+        return 0
+    clear_later(data)
+    notify(f"{item['name']}: {prompt.lower()} skopiowane, zniknie za {CLEAR_AFTER} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
