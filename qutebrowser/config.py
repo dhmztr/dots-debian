@@ -12,7 +12,8 @@
 #   ,d           page dark mode on/off            ,p      open the clipboard URL
 #   ,b           Bitwarden: fill login + password for this site (,u user, ,P
 #                password only, ,t 2FA code); the master password is asked
-#                once and kept for an hour (see "Bitwarden" below)
+#                once and kept for an hour (see "Bitwarden" below);
+#                in the "Authentication required" prompt: Ctrl+Shift+B
 
 config.load_autoconfig(False)  # this file is the only source of settings
 
@@ -121,6 +122,11 @@ config.bind(",b", _bw)
 config.bind(",u", _bw + " --username-only")
 config.bind(",P", _bw + " --password-only")
 config.bind(",t", _bw + " --totp-only")
+# the browser's own "Authentication required" prompt (Apache Basic auth)
+# belongs to no page, so ,b cannot type into it: Ctrl+Shift+B while it is
+# open fills it from Bitwarden (bin/qute-bitwarden-auth, which explains the
+# prompt-yank: the page has no URL yet while it waits for the login)
+config.bind("<Ctrl-Shift-b>", "prompt-yank --sel;; spawn qute-bitwarden-auth", mode="prompt")
 
 # ---- colours -------------------------------------------------------------------
 cl = c.colors
