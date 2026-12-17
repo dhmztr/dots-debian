@@ -6,7 +6,7 @@
 # open in its directory. super+ctrl+p sends the focused window to a project.
 # A digit as the name gives that numbered workspace a directory.
 #
-# work  | ~/dev/src       | wezterm; librewolf https://gitlab.example.com/dashboard/merge_requests
+# work  | ~/dev/src       | wezterm; qutebrowser https://gitlab.example.com/dashboard/merge_requests
 # dots  | ~/dots-debian   | wezterm
 # notes | ~/notes         | wezterm start -- nvim .
 # 2     | ~/dev/src       |
