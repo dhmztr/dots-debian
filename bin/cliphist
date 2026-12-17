@@ -10,7 +10,8 @@
 
 Entries live in ~/.cache/cliphist/<id>.txt (last 200, at most 256 KiB each).
 Password managers that mark their copies (x-kde-passwordManagerHint) are
-skipped. Uses clipnotify when installed, otherwise polls once a second.
+skipped, and so is text whose sha1 is in ~/.cache/cliphist/.skip (bw-copy
+leaves its secrets' hashes there). Uses clipnotify when installed, otherwise polls once a second.
 """
 import hashlib
 import json
@@ -48,6 +49,12 @@ def read_clipboard():
         data = run(["xclip", "-selection", "clipboard", "-o"])
     if not data or not data.strip() or len(data) > MAX_BYTES:
         return None
+    try:
+        with open(os.path.join(DIR, ".skip")) as f:
+            if hashlib.sha1(data).hexdigest() in f.read().split():
+                return None
+    except OSError:
+        pass
     return data
 
 
