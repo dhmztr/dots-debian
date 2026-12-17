@@ -8,7 +8,8 @@
 #   H / L        back / forward                   J / K   next / previous tab
 #   d / u        close tab / undo close           /       search in page
 #   :            command line                     gi      focus first input
-#   xx           show / hide the tab bar          ,m      play the page in mpv
+#   gI           pick an input field (hints)      xx      show / hide the tab bar
+#   ,m           play the page in mpv
 #   ,d           page dark mode on/off            ,p      open the clipboard URL
 #   ,b           Bitwarden: fill login + password for this site (,u user, ,P
 #                password only, ,t 2FA code); the master password is asked
@@ -103,6 +104,7 @@ c.url.searchengines = {
 
 # ---- extra keys --------------------------------------------------------------------
 config.bind("xx", "config-cycle tabs.show always never")
+config.bind("gI", "hint inputs")  # letters on input fields only, like f for links
 config.bind(",m", "spawn --detach mpv {url}")
 config.bind(",M", "hint links spawn --detach mpv {hint-url}")
 config.bind(",d", "config-cycle colors.webpage.darkmode.enabled true false;; reload")

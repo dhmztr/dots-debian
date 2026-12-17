@@ -21,6 +21,7 @@ FloatingWindow {
             { keys: ["super+q"], desc: "przeglądarka (qutebrowser)" },
             { keys: [",b"], desc: "qutebrowser: login i hasło z Bitwardena (,u login, ,P hasło, ,t 2FA)" },
             { keys: ["ctrl+shift+b"], desc: "qutebrowser: okienko logowania HTTP z Bitwardena" },
+            { keys: ["gi", "gI"], desc: "qutebrowser: pierwsze pole do wpisywania / wybór pola literami" },
             { keys: ["super+shift+b"], desc: "Bitwarden: hasło do schowka (wpis po nazwie, znika po 45 s)" },
             { keys: ["super+ctrl+b", "super+alt+b"], desc: "Bitwarden: login / kod 2FA do schowka" },
             { keys: ["super+r"], desc: "launcher: aplikacje, okna, kalkulator, pliki" },
