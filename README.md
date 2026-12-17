@@ -137,6 +137,13 @@ quickshella daje wybór (przy jednym od razu wpisuje), wpisuje login i hasło. `
 rysuje quickshell (`bin/qs-dmenu`, `quickshell/Dmenu.qml`): zamiennik
 dmenu / rofi dla skryptów, `printf 'a\nb\n' | qs-dmenu -p Wybierz`.
 
+Bitwarden poza przeglądarką (`bin/bw-copy`): `super+shift+b` pokazuje
+wszystkie wpisy (`nazwa | login`, pisz, żeby filtrować) i kopiuje hasło
+wybranego do schowka. Hasło nie trafia do historii schowka (`super+v`) i
+znika po 45 s, chyba że w międzyczasie skopiujesz coś innego.
+`super+ctrl+b` kopiuje login, `super+alt+b` kod 2FA. Sejf jest ten sam co
+dla `,b`: hasło główne raz na godzinę.
+
 Logowanie HTTP (Apache Basic auth, okienko "Authentication required", np.
 intranet.example.com): dodaj w Bitwardenie wpis z loginem, hasłem i adresem
 strony (`https://intranet.example.com`), a w okienku logowania wciśnij
