@@ -11,10 +11,13 @@
 #   gI           pick an input field (hints)      xx      show / hide the tab bar
 #   ,m           play the page in mpv
 #   ,d           page dark mode on/off            ,p      open the clipboard URL
+#   ,f           Iosevka on pages on/off (qutebrowser/fonts.css)
 #   ,b           Bitwarden: fill login + password for this site (,u user, ,P
 #                password only, ,t 2FA code); the master password is asked
 #                once and kept for an hour (see "Bitwarden" below);
 #                in the "Authentication required" prompt: Ctrl+Shift+B
+
+import os
 
 config.load_autoconfig(False)  # this file is the only source of settings
 
@@ -35,7 +38,12 @@ iris = "#c4a7e7"
 # ---- fonts ---------------------------------------------------------------------
 c.fonts.default_family = "Iosevka Nerd Font"
 c.fonts.default_size = "11pt"
-c.fonts.web.family.fixed = "Iosevka Nerd Font"
+for _family in ("standard", "sans_serif", "serif", "fixed"):
+    setattr(c.fonts.web.family, _family, "Iosevka Nerd Font")
+# pages that name their own fonts ignore the above: fonts.css puts Iosevka over
+# them (icons excepted); ,f turns it off for a page that comes out wrong
+_fonts_css = os.path.join(os.path.dirname(os.path.realpath(__file__)), "fonts.css")
+c.content.user_stylesheets = [_fonts_css]
 
 # ---- look ----------------------------------------------------------------------
 c.tabs.position = "left"
@@ -109,6 +117,7 @@ config.bind(",m", "spawn --detach mpv {url}")
 config.bind(",M", "hint links spawn --detach mpv {hint-url}")
 config.bind(",d", "config-cycle colors.webpage.darkmode.enabled true false;; reload")
 config.bind(",p", "open -t -- {clipboard}")
+config.bind(",f", "config-cycle content.user_stylesheets '[\"%s\"]' '[]'" % _fonts_css)
 config.bind("<Ctrl-Shift-r>", "config-source")
 
 # ---- Bitwarden --------------------------------------------------------------------

@@ -1,0 +1,9 @@
+/* Iosevka on every page, over the site's own fonts (qutebrowser/config.py
+   loads this as a user stylesheet; ,f turns it off). Icon fonts are left
+   alone: Font Awesome, Material, GitHub/GitLab icons and friends draw their
+   icons from private-use codepoints that Iosevka would turn into other
+   glyphs. One compound selector: a line break between :not()s would be a
+   descendant combinator. */
+*:not(i, svg, svg *, math, math *, [class*="icon" i], [class*="fa-"], .fa, .fab, .fas, .far, [class*="material"], [class*="glyph"], [class*="symbol"], [class*="codicon"], [class*="octicon"], [aria-hidden="true"]) {
+    font-family: "Iosevka Nerd Font", monospace !important;
+}
