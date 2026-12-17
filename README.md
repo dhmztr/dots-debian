@@ -118,7 +118,8 @@ sudo apt install clipnotify sccache    # opcjonalne, patrz niżej
 Przeglądarka:
 
 ```sh
-sudo apt install qutebrowser python3-adblock mpv keyutils
+sudo apt install qutebrowser python3-tldextract mpv keyutils xclip
+pip install --user --break-system-packages adblock   # nie ma go w apt; potem :adblock-update
 ```
 
 Bitwarden w qutebrowserze (`,b`): skrypt `qute-bitwarden`, który przychodzi
@@ -145,7 +146,7 @@ od razu loguje (przy kilku wpisach daje wybór).
 
 **qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie Rosé
 Pine i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy
-pisaniu, ciemne strony, blokowanie reklam (`python3-adblock`). Config w
+pisaniu, ciemne strony, blokowanie reklam (`adblock` z pip). Config w
 `qutebrowser/config.py`, opis skrótów na jego początku. Najważniejsze:
 `o`/`O` otwórz (w tej / nowej karcie), `f` kliknij link literami, `H`/`L`
 wstecz / dalej, `J`/`K` następna / poprzednia karta, `d` zamknij kartę, `u`
