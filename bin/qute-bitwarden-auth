@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Answer qutebrowser's HTTP login prompt ("Authentication required", Apache
+Basic/Digest auth) from Bitwarden.
+
+Bound to Ctrl+Shift+B while that prompt is open (qutebrowser/config.py) as
+`prompt-yank --sel;; spawn qute-bitwarden-auth`:
+- a plain spawn, not `spawn --userscript`: a userscript first gets the
+  page's HTML and text, and a page still waiting for its login has none, so
+  qutebrowser never started it;
+- the address comes from the prompt itself (prompt-yank puts it in the
+  primary selection): on a first visit the tab has no valid URL yet, so
+  {url} / $QUTE_URL are empty.
+The answer goes straight into qutebrowser's IPC socket as
+`:prompt-accept user:password`, so the password never shows up on a
+command line (ps).
+Looks up the Bitwarden logins for the page's host and lets you pick one with
+qs-dmenu when there are several.
+
+The unlocked session is shared with qutebrowser's qute-bitwarden (,b): the
+same key "bw_session" in the kernel keyring (keyctl), valid for an hour;
+when it is missing the master password is asked with qs-dmenu.
+"""
+import getpass
+import hashlib
+import json
+import os
+import socket
+import shlex
+import subprocess
+import sys
+from urllib.parse import urlparse
+
+AUTO_LOCK = 3600
+
+
+def qute(command):
+    if "QUTE_FIFO" in os.environ:            # started as a userscript
+        with open(os.environ["QUTE_FIFO"], "w") as fifo:
+            fifo.write(command + "\n")
+    else:                                    # plain spawn: qutebrowser's IPC socket
+        ipc_send(":" + command)
+
+
+def ipc_send(command):
+    """Same socket and message `qutebrowser ':cmd'` uses (misc/ipc.py), without
+    putting the command (here: a password) on a command line."""
+    user = getpass.getuser()
+    basedir = os.environ.get("QUTE_BITWARDEN_BASEDIR")   # only for --basedir instances
+    name = "ipc-" + hashlib.md5("-".join([user] + ([basedir] if basedir else [])).encode()).hexdigest()
+    runtime = (os.path.join(basedir, "runtime") if basedir else
+               os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/runtime-{user}", "qutebrowser"))
+    line = json.dumps({"args": [command], "target_arg": None, "version": "0",
+                       "protocol_version": 1, "cwd": os.getcwd()}) + "\n"
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.connect(os.path.join(runtime, name))
+        s.sendall(line.encode())
+
+
+def message(kind, text):
+    qute(f"message-{kind} {shlex.quote(text)}")
+
+
+def run(args, **kw):
+    return subprocess.run(args, text=True, capture_output=True, **kw)
+
+
+def session_key():
+    found = run(["keyctl", "request", "user", "bw_session"])
+    if found.returncode == 0:
+        key = run(["keyctl", "pipe", found.stdout.strip()]).stdout.strip()
+        if key:
+            return key
+    asked = run(["qs-dmenu", "-p", "Bitwarden", "--password"])
+    if asked.returncode != 0 or not asked.stdout.strip():
+        return None
+    unlocked = run(["bw", "unlock", "--raw", "--passwordenv", "BW_MASTERPASS"],
+                   env={**os.environ, "BW_MASTERPASS": asked.stdout.rstrip("\n")})
+    key = unlocked.stdout.strip()
+    if unlocked.returncode != 0 or not key:
+        return None
+    added = run(["keyctl", "add", "user", "bw_session", key, "@u"])
+    if added.returncode == 0:
+        run(["keyctl", "timeout", added.stdout.strip(), str(AUTO_LOCK)])
+    return key
+
+
+def main():
+    url = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("QUTE_URL", "")
+    if not urlparse(url).hostname:   # the prompt's address, from prompt-yank --sel
+        url = run(["xclip", "-o", "-selection", "primary"]).stdout.strip()
+    host = urlparse(url).hostname
+    if not host:
+        message("error", "Bitwarden: no page address")
+        return 1
+    key = session_key()
+    if not key:
+        message("error", "Bitwarden: vault not unlocked")
+        return 1
+    listed = run(["bw", "list", "items", "--nointeraction", "--session", key, "--url", host])
+    if listed.returncode != 0:
+        message("error", "Bitwarden: " + (listed.stderr.strip() or "bw list failed"))
+        return 1
+    logins = [i for i in json.loads(listed.stdout or "[]")
+              if i.get("login") and i["login"].get("password")]
+    if not logins:
+        message("warning", f"Bitwarden: no login for {host}")
+        return 1
+    chosen = logins[0]
+    if len(logins) > 1:
+        lines = [f"{i['name']} | {i['login'].get('username') or ''}" for i in logins]
+        picked = run(["qs-dmenu", "-p", "Bitwarden"], input="\n".join(lines) + "\n")
+        if picked.returncode != 0 or picked.stdout.strip() not in lines:
+            return 1
+        chosen = logins[lines.index(picked.stdout.strip())]
+    user = chosen["login"].get("username") or ""
+    qute("prompt-accept " + shlex.quote(f"{user}:{chosen['login']['password']}"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -137,6 +137,12 @@ quickshella daje wybór (przy jednym od razu wpisuje), wpisuje login i hasło. `
 rysuje quickshell (`bin/qs-dmenu`, `quickshell/Dmenu.qml`): zamiennik
 dmenu / rofi dla skryptów, `printf 'a\nb\n' | qs-dmenu -p Wybierz`.
 
+Logowanie HTTP (Apache Basic auth, okienko "Authentication required", np.
+dev.antmicro.com): dodaj w Bitwardenie wpis z loginem, hasłem i adresem
+strony (`https://dev.antmicro.com`), a w okienku logowania wciśnij
+`Ctrl+Shift+B`. `bin/qute-bitwarden-auth` bierze wpis dla tej domeny i
+od razu loguje (przy kilku wpisach daje wybór).
+
 **qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie Rosé
 Pine i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy
 pisaniu, ciemne strony, blokowanie reklam (`python3-adblock`). Config w
