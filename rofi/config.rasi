@@ -1,0 +1,52 @@
+/* rofi: only used as the picker for qutebrowser's Bitwarden script
+ * (qutebrowser/config.py, ,b). Rosé Pine and Iosevka like the rest. */
+configuration {
+    font: "Iosevka Nerd Font 12";
+    show-icons: false;
+}
+
+* {
+    base: #191724;
+    surface: #1f1d2e;
+    overlay: #26233a;
+    muted: #6e6a86;
+    text: #e0def4;
+    iris: #c4a7e7;
+    love: #eb6f92;
+    background-color: transparent;
+    text-color: @text;
+}
+
+window {
+    width: 640px;
+    background-color: @base;
+    border: 2px;
+    border-color: @iris;
+    border-radius: 12px;
+    padding: 14px;
+}
+mainbox { spacing: 10px; }
+inputbar {
+    children: [ prompt, entry ];
+    spacing: 10px;
+    padding: 8px 12px;
+    background-color: @surface;
+    border-radius: 8px;
+}
+prompt { text-color: @iris; }
+entry { placeholder: "search"; placeholder-color: @muted; }
+listview { lines: 8; spacing: 4px; scrollbar: false; }
+element { padding: 6px 12px; border-radius: 8px; }
+/* every state spelled out: rofi's default theme colours them otherwise */
+element normal.normal, element alternate.normal, element normal.active,
+element alternate.active, element normal.urgent, element alternate.urgent {
+    background-color: @base;
+    text-color: @text;
+}
+element selected.normal, element selected.active, element selected.urgent {
+    background-color: @iris;
+    text-color: @base;
+}
+element-text { background-color: inherit; text-color: inherit; }
+message { padding: 8px 12px; background-color: @surface; border-radius: 8px; }
+textbox { text-color: @love; }

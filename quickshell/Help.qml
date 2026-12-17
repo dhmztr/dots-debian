@@ -19,6 +19,7 @@ FloatingWindow {
         { name: "Aplikacje", icon: "", items: [
             { keys: ["super+Return"], desc: "terminal (wezterm)" },
             { keys: ["super+q"], desc: "przeglądarka (qutebrowser)" },
+            { keys: [",b"], desc: "qutebrowser: login i hasło z Bitwardena (,u login, ,P hasło, ,t 2FA)" },
             { keys: ["super+r"], desc: "launcher: aplikacje, okna, kalkulator, pliki" },
             { keys: ["super+n"], desc: "nowe okno wezterma w tym samym katalogu" },
             { keys: ["super+shift+n"], desc: "Slack jako wysuwane okno" },

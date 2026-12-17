@@ -10,6 +10,9 @@
 #   :            command line                     gi      focus first input
 #   xx           show / hide the tab bar          ,m      play the page in mpv
 #   ,d           page dark mode on/off            ,p      open the clipboard URL
+#   ,b           Bitwarden: fill login + password for this site (,u user, ,P
+#                password only, ,t 2FA code); the master password is asked
+#                once and kept for an hour (see "Bitwarden" below)
 
 config.load_autoconfig(False)  # this file is the only source of settings
 
@@ -104,6 +107,19 @@ config.bind(",M", "hint links spawn --detach mpv {hint-url}")
 config.bind(",d", "config-cycle colors.webpage.darkmode.enabled true false;; reload")
 config.bind(",p", "open -t -- {clipboard}")
 config.bind("<Ctrl-Shift-r>", "config-source")
+
+# ---- Bitwarden --------------------------------------------------------------------
+# qutebrowser's own qute-bitwarden userscript (shipped with the package): the
+# Bitwarden CLI looks up this site's logins, rofi (rofi/config.rasi) picks one
+# and asks for the master password, and the session stays unlocked for an
+# hour in the kernel keyring (keyctl). Once: `bw login` in a terminal.
+_bw = ("spawn --userscript qute-bitwarden --auto-lock 3600"
+       " --dmenu-invocation 'rofi -dmenu -i -p Bitwarden'"
+       " --password-prompt-invocation 'rofi -dmenu -p Bitwarden -password -theme-str \"listview {enabled: false;}\"'")
+config.bind(",b", _bw)
+config.bind(",u", _bw + " --username-only")
+config.bind(",P", _bw + " --password-only")
+config.bind(",t", _bw + " --totp-only")
 
 # ---- colours -------------------------------------------------------------------
 cl = c.colors
