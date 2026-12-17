@@ -107,6 +107,7 @@ myManageHook =
     [ title =? "qs-launcher" --> doFullFloat -- quickshell launcher overlay
     , title =? "qs-help" --> doFullFloat -- quickshell key overview (super+s)
     , title =? "qs-clip" --> doFullFloat -- quickshell clipboard history (super+v)
+    , title =? "qs-dmenu" --> doFullFloat -- quickshell picker for scripts (bin/qs-dmenu)
     , className =? "Pavucontrol" --> doCenterFloat
     , className =? "pavucontrol" --> doCenterFloat
     , className =? "Blueman-manager" --> doCenterFloat
