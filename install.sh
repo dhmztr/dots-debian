@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Links fish, wezterm, nvim, xmonad, picom and quickshell configs from this repo
+# Links fish, wezterm, nvim, xmonad, picom, quickshell and qutebrowser configs from this repo
 # into ~/.config, the helper scripts into ~/.local/bin, and puts the nvim
 # palette in ~/.cache/wal. Existing configs are moved to *.bak-<date>.
 set -euo pipefail
@@ -30,6 +30,9 @@ link picom      "$HOME/.config/picom"
 link quickshell "$HOME/.config/quickshell"
 link dunst      "$HOME/.config/dunst"
 link lazygit    "$HOME/.config/lazygit"
+# only config.py: qutebrowser keeps bookmarks / quickmarks / autoconfig.yml in
+# the same directory and must not write them into the repo
+link qutebrowser/config.py "$HOME/.config/qutebrowser/config.py"
 for f in "$repo"/bin/*; do
     link "bin/$(basename "$f")" "$HOME/.local/bin/$(basename "$f")"
 done
@@ -49,6 +52,12 @@ fi
 if command -v xmonad >/dev/null; then
     xmonad --recompile && echo "built   xmonad config" ||
         echo "xmonad --recompile failed, see the errors above"
+fi
+
+# qutebrowser as the default browser (links from wezterm, Slack, xdg-open)
+if command -v qutebrowser >/dev/null && command -v xdg-settings >/dev/null; then
+    xdg-settings set default-web-browser org.qutebrowser.qutebrowser.desktop 2>/dev/null &&
+        echo "ok      default browser: qutebrowser" || true
 fi
 
 # git: delta as pager (git/delta.gitconfig), included from ~/.gitconfig
