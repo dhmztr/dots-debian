@@ -1,0 +1,44 @@
+#!/bin/sh
+# qs-dmenu: a dmenu-compatible picker drawn by quickshell (quickshell/Dmenu.qml)
+# instead of rofi / dmenu. Lines on stdin, the chosen (or typed) line on
+# stdout, exit 1 when cancelled.
+#
+#   printf 'a\nb\n' | qs-dmenu -p Prompt
+#   qs-dmenu -p "Master password" --password      (no list, hidden input,
+#                                                  stdin is not read)
+#
+# Used by qutebrowser's Bitwarden script (qutebrowser/config.py, ,b).
+# dmenu / rofi flags it does not need (-i, -dmenu, -l N, ...) are ignored.
+prompt=""
+password=false
+while [ $# -gt 0 ]; do
+    case "$1" in
+        -p) prompt="${2:-}"; shift ;;
+        --password|-password) password=true ;;
+        -l|-lines|-theme-str|-config|-mesg) shift ;;   # takes a value
+        *) ;;
+    esac
+    shift
+done
+
+umask 077
+dir="${XDG_RUNTIME_DIR:-/tmp}"
+tmp="$(mktemp -d "$dir/qs-dmenu.XXXXXX")" || exit 2
+trap 'rm -rf "$tmp"' EXIT INT TERM
+if [ "$password" = true ]; then
+    : > "$tmp/items"
+else
+    cat > "$tmp/items"
+fi
+mkfifo "$tmp/out" || exit 2
+
+if ! quickshell ipc call dmenu open "$tmp/items" "$tmp/out" "$prompt" "$password" >/dev/null 2>&1; then
+    echo "qs-dmenu: quickshell is not running" >&2
+    exit 2
+fi
+
+# first line "ok" or "cancel", then the result; give up after 10 minutes
+reply="$(timeout 600 cat "$tmp/out")" || exit 1
+status="$(printf '%s\n' "$reply" | head -n 1)"
+[ "$status" = ok ] || exit 1
+printf '%s\n' "$reply" | tail -n +2

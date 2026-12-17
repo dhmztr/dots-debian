@@ -14,6 +14,7 @@ ShellRoot {
     Launcher {}
     Help {}
     Clipboard {}
+    Dmenu {}
 
     // xmonad's layout keys: `quickshell ipc call osd layout <name>`
     IpcHandler {

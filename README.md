@@ -20,7 +20,6 @@ xinitrc              -> ~/.xinitrc         (kopiowany, tylko gdy go nie ma)
 fish/      -> ~/.config/fish
 wezterm/   -> ~/.config/wezterm
 qutebrowser/config.py -> ~/.config/qutebrowser/config.py   (przeglądarka)
-rofi/      -> ~/.config/rofi       (okienko wyboru dla Bitwardena)
 nvim/      -> ~/.config/nvim
 wal/       -> ~/.cache/wal/colors-wal.vim   (paleta dla motywu nvim)
 install.sh    linkuje powyższe, robi kopie zapasowe istniejących configów
@@ -119,7 +118,7 @@ sudo apt install clipnotify sccache    # opcjonalne, patrz niżej
 Przeglądarka:
 
 ```sh
-sudo apt install qutebrowser python3-adblock mpv rofi keyutils
+sudo apt install qutebrowser python3-adblock mpv keyutils
 ```
 
 Bitwarden w qutebrowserze (`,b`): skrypt `qute-bitwarden`, który przychodzi
@@ -131,10 +130,12 @@ bw config server https://vault.bitwarden.eu   # tylko gdy konto jest w EU / self
 bw login                           # raz; dalej wystarczy hasło główne w okienku
 ```
 
-Na stronie z logowaniem: `,b` wyszukuje wpisy dla tej domeny, rofi daje
-wybór (przy jednym od razu wpisuje), wpisuje login i hasło. `,u` sam login,
+Na stronie z logowaniem: `,b` wyszukuje wpisy dla tej domeny, okienko
+quickshella daje wybór (przy jednym od razu wpisuje), wpisuje login i hasło. `,u` sam login,
 `,P` samo hasło, `,t` kod 2FA (TOTP). Hasło główne pada raz na godzinę
-(sejf jest wtedy odblokowany w keyringu jądra, `keyctl`).
+(sejf jest wtedy odblokowany w keyringu jądra, `keyctl`). Okienka
+rysuje quickshell (`bin/qs-dmenu`, `quickshell/Dmenu.qml`): zamiennik
+dmenu / rofi dla skryptów, `printf 'a\nb\n' | qs-dmenu -p Wybierz`.
 
 **qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie Rosé
 Pine i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy

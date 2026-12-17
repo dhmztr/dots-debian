@@ -110,12 +110,13 @@ config.bind("<Ctrl-Shift-r>", "config-source")
 
 # ---- Bitwarden --------------------------------------------------------------------
 # qutebrowser's own qute-bitwarden userscript (shipped with the package): the
-# Bitwarden CLI looks up this site's logins, rofi (rofi/config.rasi) picks one
-# and asks for the master password, and the session stays unlocked for an
-# hour in the kernel keyring (keyctl). Once: `bw login` in a terminal.
+# Bitwarden CLI looks up this site's logins, qs-dmenu (bin/qs-dmenu, drawn by
+# quickshell/Dmenu.qml in the same style as the bar) picks one and asks for
+# the master password, and the session stays unlocked for an hour in the
+# kernel keyring (keyctl). Once: `bw login` in a terminal.
 _bw = ("spawn --userscript qute-bitwarden --auto-lock 3600"
-       " --dmenu-invocation 'rofi -dmenu -i -p Bitwarden'"
-       " --password-prompt-invocation 'rofi -dmenu -p Bitwarden -password -theme-str \"listview {enabled: false;}\"'")
+       " --dmenu-invocation 'qs-dmenu -p Bitwarden'"
+       " --password-prompt-invocation 'qs-dmenu -p Bitwarden --password'")
 config.bind(",b", _bw)
 config.bind(",u", _bw + " --username-only")
 config.bind(",P", _bw + " --password-only")
