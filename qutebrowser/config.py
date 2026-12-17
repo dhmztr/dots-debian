@@ -76,7 +76,7 @@ c.colors.webpage.preferred_color_scheme = "dark"  # sites with their own dark th
 c.colors.webpage.darkmode.enabled = True           # the rest, inverted lightness
 c.colors.webpage.darkmode.policy.images = "never"
 
-# ---- privacy / blocking (adblock needs python3-adblock, else host lists only) ---
+# ---- privacy / blocking (adblock: pip install adblock, else host lists only) ---
 c.content.blocking.method = "both"
 c.content.blocking.adblock.lists = [
     "https://easylist.to/easylist/easylist.txt",
