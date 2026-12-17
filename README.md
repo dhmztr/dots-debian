@@ -157,7 +157,7 @@ pisaniu, ciemne strony, blokowanie reklam (`adblock` z pip). Config w
 `qutebrowser/config.py`, opis skrótów na jego początku. Najważniejsze:
 `o`/`O` otwórz (w tej / nowej karcie), `f` kliknij link literami, `H`/`L`
 wstecz / dalej, `J`/`K` następna / poprzednia karta, `d` zamknij kartę, `u`
-przywróć, `/` szukaj, `:` komendy, `xx` pokaż / schowaj karty, `,m` film ze
+przywróć, `/` szukaj, `gi` pierwsze pole do wpisywania, `gI` wybór pola literami (jak `f`), `:` komendy, `xx` pokaż / schowaj karty, `,m` film ze
 strony w mpv, `,d` ciemny tryb strony on/off, `,b` Bitwarden. Wyszukiwarki: `o g zapytanie`
 (Google), `gh`, `yt`, `w` (Wikipedia), `rs` (docs.rs), `deb`, `nix`, samo
 `o zapytanie` to DuckDuckGo. Hasła trzyma przeglądarka zewnętrzna albo
