@@ -19,6 +19,7 @@ bin/                 -> ~/.local/bin       (monitors, shot, screenrec, ocr-clip,
 xinitrc              -> ~/.xinitrc         (kopiowany, tylko gdy go nie ma)
 fish/      -> ~/.config/fish
 wezterm/   -> ~/.config/wezterm
+qutebrowser/config.py -> ~/.config/qutebrowser/config.py   (przeglądarka)
 nvim/      -> ~/.config/nvim
 wal/       -> ~/.cache/wal/colors-wal.vim   (paleta dla motywu nvim)
 install.sh    linkuje powyższe, robi kopie zapasowe istniejących configów
@@ -113,6 +114,25 @@ sudo apt install clipnotify sccache    # opcjonalne, patrz niżej
 - `glab`: MR-y z GitLaba na pasku.
 - `clipnotify`: historia schowka reaguje od razu; bez niego sprawdza
   schowek co sekundę.
+
+Przeglądarka:
+
+```sh
+sudo apt install qutebrowser python3-adblock mpv
+```
+
+**qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie Rosé
+Pine i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy
+pisaniu, ciemne strony, blokowanie reklam (`python3-adblock`). Config w
+`qutebrowser/config.py`, opis skrótów na jego początku. Najważniejsze:
+`o`/`O` otwórz (w tej / nowej karcie), `f` kliknij link literami, `H`/`L`
+wstecz / dalej, `J`/`K` następna / poprzednia karta, `d` zamknij kartę, `u`
+przywróć, `/` szukaj, `:` komendy, `xx` pokaż / schowaj karty, `,m` film ze
+strony w mpv, `,d` ciemny tryb strony on/off. Wyszukiwarki: `o g zapytanie`
+(Google), `gh`, `yt`, `w` (Wikipedia), `rs` (docs.rs), `deb`, `nix`, samo
+`o zapytanie` to DuckDuckGo. Hasła trzyma przeglądarka zewnętrzna albo
+menedżer haseł: qutebrowser nie ma własnego sejfu. `install.sh` ustawia go
+jako domyślną przeglądarkę (linki z terminala, Slacka itd.).
 
 - Debian nazywa część programów inaczej: `bat` to `batcat`, `fd` to `fdfind`.
   Config fisha sam to obsługuje (`bat`, `cat` i `fd` działają normalnie).
@@ -226,7 +246,7 @@ popraw też tam.
 
 | skrót | akcja |
 | --- | --- |
-| `super+Return` / `super+q` | wezterm / librewolf (albo firefox-esr) |
+| `super+Return` / `super+q` | wezterm / qutebrowser (albo firefox-esr) |
 | `super+r` | launcher (aplikacje, otwarte okna, kalkulator `2*21`, emoji po `:`, pliki w `~`) |
 | `super+n` | nowe okno wezterma w tym samym katalogu (skrót wezterma) |
 | `super+shift+n` | Slack jako wysuwane okno (uruchamia go, gdy nie działa) |
@@ -391,7 +411,7 @@ Wpisanie nowej nazwy tworzy projekt od ręki (zapyta o katalog).
 `~/.config/xmonad/projects` (przykład: `xmonad/projects.example`):
 
 ```
-work  | ~/dev/src      | wezterm; librewolf https://gitlab.firma.pl/dashboard/merge_requests
+work  | ~/dev/src      | wezterm; qutebrowser https://gitlab.firma.pl/dashboard/merge_requests
 2     | ~/dev/src      |
 ```
 

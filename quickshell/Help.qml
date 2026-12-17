@@ -18,7 +18,7 @@ FloatingWindow {
     readonly property var sections: [
         { name: "Aplikacje", icon: "", items: [
             { keys: ["super+Return"], desc: "terminal (wezterm)" },
-            { keys: ["super+q"], desc: "przeglądarka" },
+            { keys: ["super+q"], desc: "przeglądarka (qutebrowser)" },
             { keys: ["super+r"], desc: "launcher: aplikacje, okna, kalkulator, pliki" },
             { keys: ["super+n"], desc: "nowe okno wezterma w tym samym katalogu" },
             { keys: ["super+shift+n"], desc: "Slack jako wysuwane okno" },

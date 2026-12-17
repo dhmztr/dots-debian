@@ -127,7 +127,7 @@ myKeys :: [(String, X ())]
 myKeys =
   -- apps
   [ ("M-<Return>", spawn "wezterm")
-  , ("M-q", spawn "librewolf || firefox-esr")
+  , ("M-q", spawn "qutebrowser || firefox-esr")
   , ("M-r", spawn "quickshell ipc call launcher toggle")
   , ("M-s", spawn "quickshell ipc call help toggle")
   -- Slack drop-down (starts it if needed). super+n itself stays free:
