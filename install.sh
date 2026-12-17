@@ -33,7 +33,6 @@ link lazygit    "$HOME/.config/lazygit"
 # only config.py: qutebrowser keeps bookmarks / quickmarks / autoconfig.yml in
 # the same directory and must not write them into the repo
 link qutebrowser/config.py "$HOME/.config/qutebrowser/config.py"
-link rofi       "$HOME/.config/rofi"
 for f in "$repo"/bin/*; do
     link "bin/$(basename "$f")" "$HOME/.local/bin/$(basename "$f")"
 done
