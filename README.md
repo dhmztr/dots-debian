@@ -267,37 +267,47 @@ Pierwsze uruchomienie `nvim` pobiera pluginy (lazy.nvim), a Mason doinstalowuje
 serwery LSP i formattery. Postęp widać w `:Lazy` i `:Mason`. Może to potrwać
 kilka minut.
 
-### niri na własnym tty z xinitrc (`bin/niri-tty`)
+### Prawdziwy niri zamiast sesji X (`bin/startsession-niri`)
 
-Prawdziwy niri (każdy monitor osobno, bez okna X11), choć sesja startuje z
-`xinitrc`: `niri-tty` każe systemd uruchomić niri na tty8 z własną sesją
-logowania (`niri/niri-tty@.service`, tak samo robią menedżery logowania),
-przełącza na tty8 i czeka. X zostaje w tle na swoim tty; po wyjściu z niri
-(`Super+Shift+E`) sesja X też się kończy. Raz, jako root:
+Na maszynie bez systemd, gdzie logowanie uruchamia `bash -c startsession`
+(skrypt `/usr/bin/startsession` startuje `startxfce4`, czyli X z
+`/etc/xdg/xfce4/xinitrc`), da się zamiast X uruchomić prawdziwy niri: każdy
+monitor osobno, bez okna X11. `startsession-niri` położony jako
+`/usr/local/bin/startsession` przykrywa `/usr/bin/startsession` (PATH
+sprawdza `/usr/local/bin` wcześniej), bez zmieniania oryginału. Najpierw
+sprawdź, czy launcher ma `/usr/local/bin` przed `/usr/bin`:
 
-```sh
-sudo apt install kbd                       # chvt
-sudo install -m644 ~/dots/niri/niri-tty@.service /etc/systemd/system/
-sudo install -m644 ~/dots/niri/50-niri-tty.rules /etc/polkit-1/rules.d/
-sudo systemctl daemon-reload
+```fish
+tr '\0' '\n' </proc/(pgrep -f 'bash -c startsession')/environ | grep ^PATH=
 ```
 
-Reguła polkit pozwala tylko Tobie, z aktywnej sesji, uruchomić
-`niri-tty@<Twój login>` bez hasła. W `xinitrc` zamiast `exec niri`:
+Instalacja (raz):
 
 ```sh
-exec "$HOME/.local/bin/niri-tty"
+sudo ln -sf ~/dots-debian/bin/startsession-niri /usr/local/bin/startsession
 ```
 
-Bez zainstalowanej usługi albo reguły `niri-tty` uruchamia `niri-x11`
-(niżej). Co się udało, a co nie i dlaczego: `~/.cache/niri-tty.log`;
-komunikaty samego niri: `sudo journalctl -b -u niri-tty@$USER` (bez `sudo`
-zwykły użytkownik nie widzi logów usług systemowych, chyba że jest w grupie
-`adm` albo `systemd-journal`). Gdy po wyjściu z niri
-zostanie czarny ekran (np. przy `startx` bez menedżera logowania), wróć na
-tty z X albo logowaniem: `Ctrl+Alt+F1` / `F7`. Czy niri jest prawdziwy:
-`niri msg outputs` pokazuje nazwy monitorów (`DP-1`, `HDMI-A-1`), a nie
-`winit`.
+Bez pliku `~/.config/startsession-niri` nic się nie zmienia: od razu startuje
+zwykła sesja X. Najpierw próba, po której niri sam się zamyka po 60 s i
+startuje X (bez restartu, nawet gdy klawiatura nie działa):
+
+```sh
+echo 60 > ~/.config/startsession-niri
+```
+
+Wyloguj się i zaloguj. Gdy działa, na stałe:
+
+```sh
+echo > ~/.config/startsession-niri
+```
+
+Powrót do X: `rm ~/.config/startsession-niri`. Gdy niri się wywali (kod
+wyjścia różny od 0), też startuje X. `Super+Shift+E` kończy sesję. niri sam
+bierze GPU i klawiaturę od logind, więc w tym trybie nie działają dodatki ze
+`startsession` (blokada `xss-lock`, wygaszacz `xset`). Każde uruchomienie
+zapisuje `~/.cache/startsession-niri.log`: sesję logind, uprawnienia do
+`/dev/dri` i komunikaty niri. Czy niri jest prawdziwy: `niri msg outputs`
+pokazuje nazwy monitorów (`DP-1`, `HDMI-A-1`), a nie `winit`.
 
 ### niri z xinitrc (`bin/niri-x11`)
 
