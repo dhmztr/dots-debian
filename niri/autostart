@@ -25,14 +25,12 @@ fi
 
 # wallpaper: awww (formerly swww) or swaybg (Debian package); without any of
 # them the background is the overview backdrop colour. WALLPAPER overrides the
-# default image (installed by install.sh from wallpapers/). awww/swww play the
-# animated GIF, swaybg gets the still PNG. The image goes only on the main
+# default image (installed by install.sh from wallpapers/). The image goes only on the main
 # monitor (WALLPAPER_OUTPUT, HDMI-A-1 by default; "*" = every monitor), the
 # others stay plain black
 wps="$HOME/.local/share/wallpapers"
 wpo="${WALLPAPER_OUTPUT:-HDMI-A-1}"
-wp="${WALLPAPER:-$wps/no-one-is-safe.gif}"
-[ -f "$wp" ] || wp="$wps/no-one-is-safe.png"
+wp="${WALLPAPER:-$wps/no-one-is-safe.png}"
 set_wp() { # set_wp <awww|swww>: wait for the daemon socket, then set the image
     i=0
     while [ $i -lt 25 ]; do
@@ -52,8 +50,7 @@ if command -v awww-daemon >/dev/null; then
 elif command -v swww-daemon >/dev/null; then
     pgrep -x swww-daemon >/dev/null || setsid -f swww-daemon >/dev/null 2>&1
     [ -f "$wp" ] && set_wp swww &
-elif command -v swaybg >/dev/null && [ -f "$wps/no-one-is-safe.png" ]; then
-    case $wp in *.gif) wp="$wps/no-one-is-safe.png" ;; esac
+elif command -v swaybg >/dev/null && [ -f "$wp" ]; then
     pkill -x swaybg
     setsid -f swaybg -o '*' -c '#0a0a0a' -o "$wpo" -m fill -i "$wp" >/dev/null 2>&1
 fi
