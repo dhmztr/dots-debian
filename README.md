@@ -628,10 +628,7 @@ Po zmianie uruchom ponownie `./install.sh`. Działający nvim przeładuje motyw
 sam, WezTerm przeładowuje config sam po zapisie.
 
 Tapeta: install.sh linkuje `wallpapers/` do `~/.local/share/wallpapers`.
-Pod niri `awww`/`swww` odtwarzają animowaną wersję
-(`wallpapers/no-one-is-safe.gif`: napis pisze się literka po literce z
-kursorem, w pętli; generuje ją
-`python3 wallpapers/make-animated.py`), `swaybg` pokazuje statyczny PNG
+Pod niri tapetę ustawia `awww`/`swww` albo `swaybg`
 (`sudo apt install swaybg`). Pod xmonad statyczny PNG przez `hsetroot`.
 Tapeta jest tylko na głównym monitorze (`HDMI-A-1`), drugi ma czarne tło.
 Inny plik: zmienna `WALLPAPER`, inny monitor: `WALLPAPER_OUTPUT` (`"*"` =
