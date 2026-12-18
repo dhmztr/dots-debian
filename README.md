@@ -281,15 +281,27 @@ sprawdź, czy launcher ma `/usr/local/bin` przed `/usr/bin`:
 tr '\0' '\n' </proc/(pgrep -f 'bash -c startsession')/environ | grep ^PATH=
 ```
 
-Instalacja (raz):
+Konsola sesji (`fbterm`) trzyma GPU (DRM master) na swoim VT i oddaje je
+tylko przy przełączeniu VT, dlatego niri, tak jak Xorg, startuje na własnym
+VT: `bin/niri-vt` (root, przez sudo bez hasła tylko dla tego skryptu)
+przełącza na wolny VT, uruchamia `seatd` (daje niri GPU i klawiaturę) i niri
+jako Ty. Instalacja (raz):
 
-```sh
+```fish
+sudo apt install seatd kbd
+sudo install -m755 ~/dots-debian/bin/niri-vt /usr/local/sbin/niri-vt
+echo "$USER ALL=(root) NOPASSWD: /usr/local/sbin/niri-vt, /usr/local/sbin/niri-vt *" | sudo tee /etc/sudoers.d/niri-vt
+sudo chmod 440 /etc/sudoers.d/niri-vt; sudo visudo -c
 sudo ln -sf ~/dots-debian/bin/startsession-niri /usr/local/bin/startsession
 ```
 
+`niri-vt` to kopia należąca do roota (nie dowiązanie do `$HOME`), więc po
+zmianach w repo trzeba ją zainstalować ponownie.
+
 Bez pliku `~/.config/startsession-niri` nic się nie zmienia: od razu startuje
 zwykła sesja X. Najpierw próba, po której niri sam się zamyka po 60 s i
-startuje X (bez restartu, nawet gdy klawiatura nie działa):
+startuje X. Próba jest jednorazowa: plik znika przed startem niri, więc gdy
+coś zawiśnie, restart daje zwykłą sesję X:
 
 ```sh
 echo 60 > ~/.config/startsession-niri
@@ -302,9 +314,9 @@ echo > ~/.config/startsession-niri
 ```
 
 Powrót do X: `rm ~/.config/startsession-niri`. Gdy niri się wywali (kod
-wyjścia różny od 0), też startuje X. `Super+Shift+E` kończy sesję. niri sam
-bierze GPU i klawiaturę od logind, więc w tym trybie nie działają dodatki ze
-`startsession` (blokada `xss-lock`, wygaszacz `xset`). Każde uruchomienie
+wyjścia różny od 0) albo `sudo -n` odmówi, też startuje X. `Super+Shift+E`
+kończy sesję. W tym trybie nie działają dodatki ze `startsession` (blokada
+`xss-lock`, wygaszacz `xset`). Log `seatd`: `/run/niri-vt-seatd.log`. Każde uruchomienie
 zapisuje `~/.cache/startsession-niri.log`: sesję logind, uprawnienia do
 `/dev/dri` i komunikaty niri. Czy niri jest prawdziwy: `niri msg outputs`
 pokazuje nazwy monitorów (`DP-1`, `HDMI-A-1`), a nie `winit`.
