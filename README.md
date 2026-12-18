@@ -313,9 +313,11 @@ Wyloguj się i zaloguj. Gdy działa, na stałe:
 echo > ~/.config/startsession-niri
 ```
 
-Powrót do X: `rm ~/.config/startsession-niri`. Gdy niri się wywali (kod
-wyjścia różny od 0) albo `sudo -n` odmówi, też startuje X. `Super+Shift+E`
-kończy sesję. W tym trybie nie działają dodatki ze `startsession` (blokada
+Powrót do X na stałe: `rm ~/.config/startsession-niri`. Po każdym wyjściu z
+niri (`Super+Shift+E`, błąd, koniec próby, odmowa `sudo -n`) startuje zwykły
+X, a dopiero wyjście z xmonada kończy sesję. Logi autostartu niri:
+`~/.cache/niri-autostart.log` (środowisko, `wayland-info`) i
+`~/.cache/niri-quickshell.log`. W tym trybie nie działają dodatki ze `startsession` (blokada
 `xss-lock`, wygaszacz `xset`). Log `seatd`: `/run/niri-vt-seatd.log`. Każde uruchomienie
 zapisuje `~/.cache/startsession-niri.log`: sesję logind, uprawnienia do
 `/dev/dri` i komunikaty niri. Czy niri jest prawdziwy: `niri msg outputs`

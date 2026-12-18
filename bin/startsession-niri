@@ -12,7 +12,7 @@
 #                                              removed before niri starts, niri
 #                                              is killed after 60 s, then X
 #   rm ~/.config/startsession-niri             back to X
-# If niri fails (exits non-zero), the X session starts too. niri itself runs
+# When niri exits (quit, failure or trial timeout), the X session starts. niri itself runs
 # on its own VT through bin/niri-vt (root, via a NOPASSWD sudo rule: see that
 # file), so the stock script's TakeControl / xss-lock / X helpers are not run.
 # Every run writes ~/.cache/startsession-niri.log.
@@ -46,12 +46,13 @@ sudo -n "$vt" $limit </dev/null >>"$log" 2>&1
 rc=$?
 note "niri exit $rc after $(($(date +%s) - start)) s"
 
-if [ -n "$limit" ] || [ "$rc" -ne 0 ]; then
-    # X fails (AddScreen/ScreenInit) while niri still holds the GPU: wait
-    # for every niri process of this user to go away first.
-    for _ in $(seq 20); do pgrep -u "$(id -u)" -x niri >/dev/null || break; sleep 0.5; done
-    pgrep -u "$(id -u)" -x niri >/dev/null && { note "niri still running, killing"; pkill -KILL -u "$(id -u)" -x niri; sleep 1; }
-    pgrep -u "$(id -u)" -a niri >>"$log" 2>&1
-    note "X session"
-    exec "$orig" "$@"
-fi
+# Always back to the X session after niri, also after a normal quit
+# (Mod+Shift+E): a niri where nothing starts can still be left that way.
+# The X session ends the login as usual (xmonad Super+Shift+E).
+# X fails (AddScreen/ScreenInit) while niri still holds the GPU: wait
+# for every niri process of this user to go away first.
+for _ in $(seq 20); do pgrep -u "$(id -u)" -x niri >/dev/null || break; sleep 0.5; done
+pgrep -u "$(id -u)" -x niri >/dev/null && { note "niri still running, killing"; pkill -KILL -u "$(id -u)" -x niri; sleep 1; }
+pgrep -u "$(id -u)" -a niri >>"$log" 2>&1
+note "X session"
+exec "$orig" "$@"
