@@ -33,6 +33,7 @@ link lazygit    "$HOME/.config/lazygit"
 # niri session (bin/startsession-niri): config.kdl, autostart and its own
 # quickshell (quickshell -p ~/.config/niri/quickshell)
 link niri       "$HOME/.config/niri"
+link wallpapers "$HOME/.local/share/wallpapers"
 # only config.py: qutebrowser keeps bookmarks / quickmarks / autoconfig.yml in
 # the same directory and must not write them into the repo
 link qutebrowser/config.py "$HOME/.config/qutebrowser/config.py"
@@ -77,6 +78,10 @@ fi
 mkdir -p "$HOME/.cache/wal"
 cp "$repo/wal/colors-wal.vim" "$HOME/.cache/wal/colors-wal.vim"
 echo "copied  ~/.cache/wal/colors-wal.vim"
+# niri quickshell bar reads its palette from here (what wallust would write)
+mkdir -p "$HOME/.cache/wallust"
+cp "$repo/theme/colors.json" "$HOME/.cache/wallust/colors.json"
+echo "copied  ~/.cache/wallust/colors.json"
 
 if [ "$(getent passwd "$USER" | cut -d: -f7)" != "$(command -v fish || true)" ]; then
     echo
