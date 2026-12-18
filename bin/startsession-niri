@@ -1,0 +1,58 @@
+#!/bin/bash
+# Real niri (every monitor separately, no X11 window) on a machine whose
+# login launcher runs `bash -c startsession`, i.e. looks startsession up in
+# PATH. Installed as /usr/local/bin/startsession, this shadows
+# /usr/bin/startsession without touching it:
+#   sudo ln -sf ~/dots-debian/bin/startsession-niri /usr/local/bin/startsession
+#
+# It runs niri only while ~/.config/startsession-niri exists, otherwise it
+# hands over to /usr/bin/startsession (the normal X session) right away.
+#   touch ~/.config/startsession-niri          niri from the next login
+#   echo 60 > ~/.config/startsession-niri      trial: niri is killed after
+#                                              60 s, then the X session starts
+#   rm ~/.config/startsession-niri             back to X
+# If niri fails (exits non-zero), the X session starts too. niri gets the GPU
+# and input devices from logind (TakeControl) itself, so the stock script's
+# TakeControl / xss-lock / X helpers are not run in niri mode.
+# Every run writes ~/.cache/startsession-niri.log.
+
+orig=${STARTSESSION_ORIG:-/usr/bin/startsession}
+flag="${XDG_CONFIG_HOME:-$HOME/.config}/startsession-niri"
+log="${XDG_CACHE_HOME:-$HOME/.cache}/startsession-niri.log"
+
+[ -e "$flag" ] || exec "$orig" "$@"
+
+mkdir -p "${log%/*}"
+note() { echo "$(date '+%F %T') $*" >>"$log"; }
+
+limit=$(tr -dc 0-9 <"$flag")
+note "== session ${XDG_SESSION_ID:-?} seat ${XDG_SEAT:-?} vt ${XDG_VTNR:-?}" \
+    "runtime ${XDG_RUNTIME_DIR:-unset} limit ${limit:-none}"
+{
+    id
+    [ -n "$XDG_SESSION_ID" ] &&
+        loginctl show-session "$XDG_SESSION_ID" -p Type -p Active -p Seat -p VTNr -p TTY -p State
+    ls -l /dev/dri
+} >>"$log" 2>&1
+
+niri=$(command -v niri) || { note "niri not in PATH ($PATH): X session"; exec "$orig" "$@"; }
+
+export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=niri XDG_SESSION_DESKTOP=niri
+cmd=("$niri")
+# A trial run is killed after $limit s (KILL 5 s later if TERM is ignored),
+# so a dead keyboard never needs a power cycle.
+[ -n "$limit" ] && cmd=(timeout -k 5 "$limit" "${cmd[@]}")
+# Session bus for the apps niri starts; the timeout sits inside it so niri
+# itself gets the signal.
+command -v dbus-run-session >/dev/null && cmd=(dbus-run-session -- "${cmd[@]}")
+
+start=$(date +%s)
+note "run: ${cmd[*]}"
+"${cmd[@]}" </dev/null >>"$log" 2>&1
+rc=$?
+note "niri exit $rc after $(($(date +%s) - start)) s"
+
+if [ -n "$limit" ] || [ "$rc" -ne 0 ]; then
+    note "X session"
+    exec "$orig" "$@"
+fi
