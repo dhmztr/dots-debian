@@ -1,0 +1,63 @@
+#!/bin/sh
+# Root half of startsession-niri: run niri on a fresh VT, as the user that
+# called sudo, with seatd handing out the GPU and input devices.
+#
+# Why a fresh VT: the session console (fbterm, on the logind session's VT)
+# holds DRM master on card0 and only lets go when its VT is switched away,
+# which is what Xorg does too (it takes the next free VT). logind would treat
+# niri on another VT as an inactive session, so seatd is used instead.
+#
+# Install (root-owned copy, not a symlink into $HOME, because sudo runs it):
+#   sudo apt install seatd kbd
+#   sudo install -m755 ~/dots-debian/bin/niri-vt /usr/local/sbin/niri-vt
+#   echo "$USER ALL=(root) NOPASSWD: /usr/local/sbin/niri-vt, /usr/local/sbin/niri-vt *" |
+#       sudo tee /etc/sudoers.d/niri-vt; sudo chmod 440 /etc/sudoers.d/niri-vt
+# Usage: sudo -n /usr/local/sbin/niri-vt [seconds]   (seconds: kill niri after)
+# Exit status: niri's (124 after the time limit), 1 on setup errors.
+# niri's output: ~/.cache/startsession-niri.log; seatd's: /run/niri-vt-seatd.log
+
+set -u
+user=${SUDO_USER:-}
+[ -n "$user" ] && [ "$user" != root ] || { echo "niri-vt: run through sudo as a user" >&2; exit 1; }
+limit=
+case "${1:-}" in '') ;; *[!0-9]*) echo "niri-vt: bad time limit: $1" >&2; exit 1 ;; *) limit=$1 ;; esac
+for c in seatd openvt chvt fgconsole runuser; do
+    command -v "$c" >/dev/null || { echo "niri-vt: $c missing (apt install seatd kbd)" >&2; exit 1; }
+done
+
+uid=$(id -u "$user")
+home=$(getent passwd "$user" | cut -d: -f6)
+back=$(fgconsole)
+rcfile=/run/niri-vt.rc
+rm -f "$rcfile"
+echo "niri-vt: user $user, from vt $back, limit ${limit:-none}"
+
+# openvt -s: allocate the next free VT and switch to it (fbterm drops master);
+# -w: wait for the command. Everything after runs on that VT.
+openvt -s -w -- sh -c '
+    user=$1 uid=$2 home=$3 limit=$4 rcfile=$5
+    rm -f /run/seatd.sock
+    seatd -u "$user" -g "$user" >/run/niri-vt-seatd.log 2>&1 &
+    seatd=$!
+    i=0; while [ ! -S /run/seatd.sock ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
+    runuser -u "$user" -- env -i \
+        HOME="$home" USER="$user" LOGNAME="$user" LANG="${LANG:-C.UTF-8}" \
+        PATH=/usr/local/bin:/usr/bin:/bin XDG_RUNTIME_DIR="/run/user/$uid" \
+        XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=niri XDG_SESSION_DESKTOP=niri \
+        LIBSEAT_BACKEND=seatd NIRI_LIMIT="$limit" \
+        sh -c '"'"'
+            log="$HOME/.cache/startsession-niri.log"
+            set -- niri
+            [ -n "$NIRI_LIMIT" ] && set -- timeout -k 5 "$NIRI_LIMIT" "$@"
+            command -v dbus-run-session >/dev/null && set -- dbus-run-session -- "$@"
+            echo "niri-vt: on vt $(tty), run: $*" >>"$log"
+            exec "$@" </dev/null >>"$log" 2>&1
+        '"'"'
+    echo $? >"$rcfile"
+    kill "$seatd" 2>/dev/null; wait "$seatd" 2>/dev/null
+' niri-vt "$user" "$uid" "$home" "$limit" "$rcfile"
+
+chvt "$back"
+rc=$(cat "$rcfile" 2>/dev/null) || rc=1
+rm -f "$rcfile"
+exit "${rc:-1}"
