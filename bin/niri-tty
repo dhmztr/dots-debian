@@ -8,17 +8,30 @@
 #   exec "$HOME/.local/bin/niri-tty"        (in the xinitrc)
 #
 # Needs the unit and the polkit rule installed once (README). Without them
-# it falls back to niri-x11. Log: journalctl -b -u niri-tty@$USER
+# it falls back to niri-x11. Every run writes ~/.cache/niri-tty.log (what was
+# tried and why it failed); niri's own output is in the system journal:
+#   sudo journalctl -b -u niri-tty@$USER
+here="$(dirname "$(readlink -f "$0")")"   # niri-x11 sits next to it (PATH may lack ~/.local/bin)
+log="${XDG_CACHE_HOME:-$HOME/.cache}/niri-tty.log"
+mkdir -p "$(dirname "$log")"
+: > "$log"
+note() { printf '%s %s\n' "$(date +%T)" "$*" >> "$log"; }
+
 unit="niri-tty@$(id -un).service"
-if ! systemctl cat "$unit" >/dev/null 2>&1; then
-    echo "niri-tty: $unit is not installed, running niri in a window" >&2
-    exec niri-x11 "$@"
+note "user $(id -un), session ${XDG_SESSION_ID:-?} on vt ${XDG_VTNR:-?}, DISPLAY=${DISPLAY:-}"
+if ! systemctl cat "$unit" >> "$log" 2>&1; then
+    note "$unit is not installed (/etc/systemd/system/niri-tty@.service): niri-x11 instead"
+    exec "$here/niri-x11" "$@"
 fi
-if ! systemctl start "$unit"; then
-    echo "niri-tty: could not start $unit (polkit rule installed?)" >&2
-    exec niri-x11 "$@"
+if ! systemctl start --no-ask-password "$unit" >> "$log" 2>&1; then
+    note "could not start $unit (above: polkit rule missing or a unit error): niri-x11 instead"
+    systemctl status --no-pager "$unit" >> "$log" 2>&1
+    exec "$here/niri-x11" "$@"
 fi
+note "$unit started"
 # keep the X session (and so this login) alive while niri runs
 while systemctl is-active --quiet "$unit"; do
     sleep 2
 done
+note "$unit ended: $(systemctl show -p Result -p ExecMainStatus --value "$unit" | tr '\n' ' ')"
+systemctl status --no-pager -n 30 "$unit" >> "$log" 2>&1
