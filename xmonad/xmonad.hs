@@ -51,11 +51,11 @@ import System.Posix.Process (executeFile)
 import Text.Printf (printf)
 
 -- ---- look --------------------------------------------------------------------
--- Rosé Pine, same palette as wezterm / quickshell / dunst
+-- black/grey/red theme, same palette as wezterm / quickshell / dunst
 
 colBorder, colFocused :: String
-colBorder  = "#26233a"
-colFocused = "#c4a7e7"
+colBorder  = "#1c1c1c"
+colFocused = "#c42a30"
 
 myWorkspaces :: [WorkspaceId]
 myWorkspaces = map show [1 .. 9 :: Int]
@@ -152,7 +152,7 @@ myKeys =
   , -- session
     ("M-S-e", io exitSuccess)
   , ("M-M1-w", spawn reload)
-  , ("M-M1-l", spawn "i3lock -n -c 191724")
+  , ("M-M1-l", spawn "i3lock -n -c 0a0a0a")
   , ("M-M1-t", spawn "touchpad-toggle")
   , ("<XF86TouchpadToggle>", spawn "touchpad-toggle")
   , -- focus
@@ -305,16 +305,16 @@ loadProjects = do
       (a, []) -> [a]
       (a, _ : rest) -> a : splitOn c rest
 
--- xmonad's own prompt (projects), in the Rosé Pine colours
+-- xmonad's own prompt (projects), in the theme colours
 promptConf :: XPConfig
 promptConf =
   def
     { font = "xft:Iosevka Nerd Font:size=12"
-    , bgColor = "#191724"
-    , fgColor = "#e0def4"
-    , bgHLight = "#c4a7e7"
-    , fgHLight = "#191724"
-    , borderColor = "#c4a7e7"
+    , bgColor = "#0a0a0a"
+    , fgColor = "#d4d4d4"
+    , bgHLight = "#c42a30"
+    , fgHLight = "#f0f0f0"
+    , borderColor = "#c42a30"
     , promptBorderWidth = 2
     , height = 36
     , position = CenteredAt 0.3 0.4

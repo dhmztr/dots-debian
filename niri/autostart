@@ -23,12 +23,31 @@ if [ ! -d /run/systemd/system ] && command -v pipewire >/dev/null &&
     pipewire-pulse &
 fi
 
-# wallpaper daemon (awww, formerly swww); without one the background is the
-# overview backdrop colour
+# wallpaper: awww (formerly swww) or swaybg (Debian package); without any of
+# them the background is the overview backdrop colour. WALLPAPER overrides the
+# default image (installed by install.sh from wallpapers/). awww/swww play the
+# animated GIF, swaybg gets the still PNG
+wps="$HOME/.local/share/wallpapers"
+wp="${WALLPAPER:-$wps/no-one-is-safe.gif}"
+[ -f "$wp" ] || wp="$wps/no-one-is-safe.png"
+set_wp() { # set_wp <awww|swww>: wait for the daemon socket, then set the image
+    i=0
+    while [ $i -lt 25 ]; do
+        "$1" img --transition-type none "$wp" >/dev/null 2>&1 && return
+        i=$((i + 1)); sleep 0.2
+    done
+    echo "$1 img failed: $wp" >>"$log"
+}
 if command -v awww-daemon >/dev/null; then
     pgrep -x awww-daemon >/dev/null || setsid -f awww-daemon >/dev/null 2>&1
+    [ -f "$wp" ] && set_wp awww &
 elif command -v swww-daemon >/dev/null; then
     pgrep -x swww-daemon >/dev/null || setsid -f swww-daemon >/dev/null 2>&1
+    [ -f "$wp" ] && set_wp swww &
+elif command -v swaybg >/dev/null && [ -f "$wps/no-one-is-safe.png" ]; then
+    case $wp in *.gif) wp="$wps/no-one-is-safe.png" ;; esac
+    pkill -x swaybg
+    setsid -f swaybg -m fill -i "$wp" >/dev/null 2>&1
 fi
 
 # bar, launcher, notifications, OSD, lock screen, polkit agent

@@ -1,0 +1,26 @@
+{
+  "wallpaper": "~/.local/share/wallpapers/no-one-is-safe.png",
+  "special": {
+    "background": "#0a0a0a",
+    "foreground": "#d4d4d4",
+    "cursor": "#d4d4d4"
+  },
+  "colors": {
+    "color0": "#1c1c1c",
+    "color1": "#e0161e",
+    "color2": "#8a9a86",
+    "color3": "#b89a7a",
+    "color4": "#c42a30",
+    "color5": "#8a4a4e",
+    "color6": "#9a9a9a",
+    "color7": "#d4d4d4",
+    "color8": "#4a4a4a",
+    "color9": "#ff3b3f",
+    "color10": "#a3b39f",
+    "color11": "#d1b391",
+    "color12": "#d13a3f",
+    "color13": "#a8676b",
+    "color14": "#b8b8b8",
+    "color15": "#f0f0f0"
+  }
+}
