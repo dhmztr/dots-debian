@@ -5,7 +5,9 @@ Item {
     id: root
     property var barScreen
     width: 44; height: 52
-    property bool showDate: false
+    // left monitor (HDMI-A-2) shows the date, the other one the time; a click
+    // swaps
+    property bool showDate: !!barScreen && barScreen.name === "HDMI-A-2"
     property date currentTime: new Date()
     Timer { interval: 1000; running: true; repeat: true; onTriggered: root.currentTime = new Date() }
     Column {
