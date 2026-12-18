@@ -282,7 +282,17 @@ exec "$HOME/.local/bin/niri-x11"
 W oknie niri klawiszem `Mod` jest **Alt**, nie Super (`Alt+T` terminal,
 `Alt+Shift+E` i Enter wyjście; sesja X kończy się razem z niri). Super w
 oknie: w `~/.config/niri/config.kdl` `input { mod-key-nested "Super"; }`
-(niri 25.05+). Taki niri działa wolniej i nie przełącza tty. Pełny niri tylko z gołego tty:
+(niri 25.05+). Taki niri działa wolniej i nie przełącza tty.
+
+Gdy klawiatura nie działa, a nie ma jak wyjść: próbne uruchomienie, po
+którym niri sam się zamyka (tu po 60 s), więc nie trzeba restartu:
+
+```sh
+NIRI_X11_TIMEOUT=60 exec "$HOME/.local/bin/niri-x11"
+```
+
+Każde uruchomienie zapisuje `~/.cache/niri-x11.log`: urządzenia wejścia
+(`xinput`), układ klawiatury, które okno ma fokus i komunikaty niri. Pełny niri tylko z gołego tty:
 `niri-session` (z systemd) albo `niri --session`.
 
 ## Skróty (super = klawisz Windows)
