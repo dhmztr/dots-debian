@@ -1,0 +1,9 @@
+#!/bin/sh
+# niri: lock via the quickshell lock screen (niri/quickshell/Lock); gtklock if
+# the shell is not running. Used by swayidle (niri/config.kdl), loginctl
+# lock-session and the power menu.
+if quickshell -p "$HOME/.config/niri/quickshell" ipc call lock lock >/dev/null 2>&1; then
+    sleep 0.5 # let the lock surfaces map before e.g. suspend continues
+else
+    pgrep -x gtklock >/dev/null || exec gtklock -d
+fi
