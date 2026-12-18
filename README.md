@@ -267,6 +267,35 @@ Pierwsze uruchomienie `nvim` pobiera pluginy (lazy.nvim), a Mason doinstalowuje
 serwery LSP i formattery. Postęp widać w `:Lazy` i `:Mason`. Może to potrwać
 kilka minut.
 
+### niri na własnym tty z xinitrc (`bin/niri-tty`)
+
+Prawdziwy niri (każdy monitor osobno, bez okna X11), choć sesja startuje z
+`xinitrc`: `niri-tty` każe systemd uruchomić niri na tty8 z własną sesją
+logowania (`niri/niri-tty@.service`, tak samo robią menedżery logowania),
+przełącza na tty8 i czeka. X zostaje w tle na swoim tty; po wyjściu z niri
+(`Super+Shift+E`) sesja X też się kończy. Raz, jako root:
+
+```sh
+sudo apt install kbd                       # chvt
+sudo install -m644 ~/dots/niri/niri-tty@.service /etc/systemd/system/
+sudo install -m644 ~/dots/niri/50-niri-tty.rules /etc/polkit-1/rules.d/
+sudo systemctl daemon-reload
+```
+
+Reguła polkit pozwala tylko Tobie, z aktywnej sesji, uruchomić
+`niri-tty@<Twój login>` bez hasła. W `xinitrc` zamiast `exec niri`:
+
+```sh
+exec "$HOME/.local/bin/niri-tty"
+```
+
+Bez zainstalowanej usługi albo reguły `niri-tty` uruchamia `niri-x11`
+(niżej). Log: `journalctl -b -u niri-tty@$USER`. Gdy po wyjściu z niri
+zostanie czarny ekran (np. przy `startx` bez menedżera logowania), wróć na
+tty z X albo logowaniem: `Ctrl+Alt+F1` / `F7`. Czy niri jest prawdziwy:
+`niri msg outputs` pokazuje nazwy monitorów (`DP-1`, `HDMI-A-1`), a nie
+`winit`.
+
 ### niri z xinitrc (`bin/niri-x11`)
 
 niri to kompozytor Waylanda. Uruchomiony z `xinitrc` (pod X, np. z
