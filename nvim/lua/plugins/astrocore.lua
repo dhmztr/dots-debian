@@ -73,6 +73,7 @@ return {
           desc = "Force close buffer",
         },
         ["<Leader>w"] = { "<Cmd>w<CR>", desc = "Save file" },
+        ["<Leader>uP"] = { "<Cmd>Lazy profile<CR>", desc = "Startup profile (lazy.nvim)" },
         ["<Leader>uI"] = {
           function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end,
           desc = "Toggle inlay hints",

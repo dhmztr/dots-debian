@@ -10,12 +10,15 @@ return {
   { import = "astrocommunity.pack.python" },
   { import = "astrocommunity.pack.bash" },
   { import = "astrocommunity.pack.typescript" },
+  { import = "astrocommunity.pack.haskell" },
   { import = "astrocommunity.editing-support.conform-nvim" },
   { import = "astrocommunity.pack.json" },
   { import = "astrocommunity.pack.yaml" },
   { import = "astrocommunity.pack.toml" },
   { import = "astrocommunity.pack.markdown" },
   { import = "astrocommunity.pack.fish" },
+  -- tab-style buffer list along the top, neopywal colors it automatically
+  { import = "astrocommunity.bars-and-lines.bufferline-nvim" },
   -- notes: vault(s) read from Obsidian's own config, see plugins/obsidian.lua
   { import = "astrocommunity.note-taking.obsidian-nvim" },
   { import = "astrocommunity.markdown-and-latex.render-markdown-nvim" },
