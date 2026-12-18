@@ -629,7 +629,8 @@ sam, WezTerm przeładowuje config sam po zapisie.
 
 Tapeta: install.sh linkuje `wallpapers/` do `~/.local/share/wallpapers`.
 Pod niri `awww`/`swww` odtwarzają animowaną wersję
-(`wallpapers/no-one-is-safe.gif`: migoczący napis i glitche, generuje ją
+(`wallpapers/no-one-is-safe.gif`: napis pisze się literka po literce z
+kursorem, w pętli; generuje ją
 `python3 wallpapers/make-animated.py`), `swaybg` pokazuje statyczny PNG
 (`sudo apt install swaybg`). Pod xmonad statyczny PNG przez `hsetroot`.
 Inny plik: zmienna `WALLPAPER`.
