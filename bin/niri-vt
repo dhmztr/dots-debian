@@ -42,7 +42,7 @@ openvt -s -w -- sh -c '
     i=0; while [ ! -S /run/seatd.sock ] && [ $i -lt 50 ]; do sleep 0.1; i=$((i + 1)); done
     runuser -u "$user" -- env -i \
         HOME="$home" USER="$user" LOGNAME="$user" LANG="${LANG:-C.UTF-8}" \
-        PATH=/usr/local/bin:/usr/bin:/bin XDG_RUNTIME_DIR="/run/user/$uid" \
+        PATH="$home/.local/bin:/usr/local/bin:/usr/bin:/bin" XDG_RUNTIME_DIR="/run/user/$uid" \
         XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=niri XDG_SESSION_DESKTOP=niri \
         LIBSEAT_BACKEND=seatd NIRI_LIMIT="$limit" \
         sh -c '"'"'

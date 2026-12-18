@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Links fish, wezterm, nvim, xmonad, picom, quickshell and qutebrowser configs from this repo
+# Links fish, wezterm, nvim, xmonad, picom, quickshell, niri and qutebrowser configs from this repo
 # into ~/.config, the helper scripts into ~/.local/bin, and puts the nvim
 # palette in ~/.cache/wal. Existing configs are moved to *.bak-<date>.
 set -euo pipefail
@@ -30,6 +30,9 @@ link picom      "$HOME/.config/picom"
 link quickshell "$HOME/.config/quickshell"
 link dunst      "$HOME/.config/dunst"
 link lazygit    "$HOME/.config/lazygit"
+# niri session (bin/startsession-niri): config.kdl, autostart and its own
+# quickshell (quickshell -p ~/.config/niri/quickshell)
+link niri       "$HOME/.config/niri"
 # only config.py: qutebrowser keeps bookmarks / quickmarks / autoconfig.yml in
 # the same directory and must not write them into the repo
 link qutebrowser/config.py "$HOME/.config/qutebrowser/config.py"

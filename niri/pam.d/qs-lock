@@ -1,0 +1,3 @@
+# PAM service for the niri quickshell lock screen (niri/quickshell/Lock).
+# install: sudo install -m644 ~/dots-debian/niri/pam.d/qs-lock /etc/pam.d/qs-lock
+@include common-auth
