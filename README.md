@@ -610,6 +610,10 @@ work  | ~/dev/src      | wezterm; qutebrowser https://gitlab.firma.pl/dashboard/
 - `<Leader>T`: testy (neotest; test pod kursorem, cały plik, wyniki przy
   liniach), `<Leader>M`: taski (overseer: build/test z wynikiem i quickfixem),
   `<Leader>d`: debugger (nvim-dap + codelldb dla Rusta i C/C++).
+- Z nix-dots: karty buforów u góry (bufferline), Haskell (HLS z ghcup albo
+  `sudo apt install haskell-language-server`, formatowanie fourmolu z
+  Masona), QML przez `qmlls` (`sudo apt install qt6-declarative-dev-tools`),
+  `<Leader>uP`: profil startu (`:Lazy profile`).
 
 ## Kolory i tapeta
 

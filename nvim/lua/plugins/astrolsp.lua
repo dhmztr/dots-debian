@@ -19,12 +19,20 @@ return {
     -- its ensure_installed). rust-analyzer comes from rustup and is set up by
     -- rustaceanvim (astrocommunity.pack.rust) - it must NOT be listed here, or
     -- astrolsp starts a second client. clangd from apt (clangd) or Mason.
-    servers = { "clangd" },
+    -- qmlls (QML, quickshell configs): Debian ships it in /usr/lib/qt6/bin
+    -- (qt6-declarative-dev-tools), outside PATH.
+    servers = { "clangd", "qmlls" },
     config = {
       -- C/C++: index in the background, clang-tidy hints, no automatic
       -- #include insertion. Needs compile_commands.json in the project root
       -- (cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON, gn gen --export-compile-commands,
       -- bear -- make).
+      qmlls = {
+        cmd = {
+          vim.fn.executable "qmlls" == 1 and "qmlls" or "/usr/lib/qt6/bin/qmlls",
+          "-E",
+        },
+      },
       clangd = {
         cmd = {
           "clangd",

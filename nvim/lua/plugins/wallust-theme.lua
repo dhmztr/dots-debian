@@ -63,7 +63,15 @@ return {
       local function watch()
         fse:start(wal, {}, vim.schedule_wrap(function()
           pcall(function()
-            package.loaded["neopywal.core"] = nil
+            -- Purge every neopywal module, not just one: the palette is cached
+            -- in neopywal.lib.palette (which actually reads colors-wal.vim),
+            -- so clearing only "neopywal.core" - a module that doesn't even
+            -- exist - left the old colors in place and the reload was a no-op.
+            for mod in pairs(package.loaded) do
+              if mod == "neopywal" or mod:match("^neopywal%.") then
+                package.loaded[mod] = nil
+              end
+            end
             require("neopywal").setup(opts)
             vim.cmd.colorscheme("neopywal")
           end)
