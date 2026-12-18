@@ -1,0 +1,28 @@
+#!/bin/sh
+# niri inside an X session (started from an xinitrc instead of a tty): niri
+# then runs nested, as one X11 window. Without a window manager that window
+# opens at a default size (a quarter of the monitor) and gets no keyboard
+# focus, so niri looks dead. This waits for the window, makes it cover the
+# screen and gives it the focus. The X session ends together with niri.
+#
+#   exec "$HOME/.local/bin/niri-x11"      (in the xinitrc, instead of exec niri)
+#
+# Needs xdotool. Nested niri is a test mode (slower, no tty switching, no
+# output setup of its own); the real thing is `niri-session` from a tty.
+command -v niri >/dev/null || { echo "niri-x11: niri is not installed" >&2; exit 1; }
+command -v xdotool >/dev/null || exec niri "$@"   # no xdotool: at least start it
+
+niri "$@" &
+pid=$!
+win=
+for _ in $(seq 100); do        # up to 20 s for the window to show up
+    win=$(xdotool search --onlyvisible --pid "$pid" 2>/dev/null | head -n1)
+    [ -z "$win" ] && win=$(xdotool search --onlyvisible --name '^niri' 2>/dev/null | head -n1)
+    [ -n "$win" ] && break
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.2
+done
+if [ -n "$win" ]; then
+    xdotool windowmove "$win" 0 0 windowsize "$win" 100% 100% windowfocus --sync "$win"
+fi
+wait "$pid"

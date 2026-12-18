@@ -267,6 +267,22 @@ Pierwsze uruchomienie `nvim` pobiera pluginy (lazy.nvim), a Mason doinstalowuje
 serwery LSP i formattery. Postęp widać w `:Lazy` i `:Mason`. Może to potrwać
 kilka minut.
 
+### niri z xinitrc (`bin/niri-x11`)
+
+niri to kompozytor Waylanda. Uruchomiony z `xinitrc` (pod X, np. z
+`/etc/xdg/xfce4/xinitrc`) otwiera się jako zwykłe okno X11: bez menedżera
+okien zajmuje 1/4 ekranu i nie dostaje klawiatury. `niri-x11` czeka na to
+okno, rozciąga je na cały ekran i daje mu fokus (potrzebny `xdotool`). W
+`xinitrc` zamiast `exec niri`:
+
+```sh
+exec "$HOME/.local/bin/niri-x11"
+```
+
+Wyjście: `Super+Shift+E`, potem Enter; sesja X kończy się razem z niri.
+Taki niri działa wolniej i nie przełącza tty. Pełny niri tylko z gołego tty:
+`niri-session` (z systemd) albo `niri --session`.
+
 ## Skróty (super = klawisz Windows)
 
 Pełna lista: `super+s` otwiera okno ze wszystkimi skrótami pogrupowanymi
