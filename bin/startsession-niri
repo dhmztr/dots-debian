@@ -10,9 +10,12 @@
 #   touch ~/.config/startsession-niri          niri from the next login
 #   echo 60 > ~/.config/startsession-niri      one-shot trial: the file is
 #                                              removed before niri starts, niri
-#                                              is killed after 60 s, then X
+#                                              is killed after 60 s
 #   rm ~/.config/startsession-niri             back to X
-# When niri exits (quit, failure or trial timeout), the X session starts. niri itself runs
+# When niri exits (Mod+Shift+E, trial timeout), the login session ends; there
+# is no X session after it. Only when niri could not start at all (non-zero
+# exit within 15 s: sudo refused, no GPU, ...) does X start, so a broken niri
+# cannot lock you out. niri itself runs
 # on its own VT through bin/niri-vt (root, via a NOPASSWD sudo rule: see that
 # file), so the stock script's TakeControl / xss-lock / X helpers are not run.
 # Every run writes ~/.cache/startsession-niri.log.
@@ -46,13 +49,16 @@ sudo -n "$vt" $limit </dev/null >>"$log" 2>&1
 rc=$?
 note "niri exit $rc after $(($(date +%s) - start)) s"
 
-# Always back to the X session after niri, also after a normal quit
-# (Mod+Shift+E): a niri where nothing starts can still be left that way.
-# The X session ends the login as usual (xmonad Super+Shift+E).
+# No X after niri: leaving niri ends the login. Except when niri failed to
+# start (non-zero exit within 15 s), so a broken setup still gets a desktop.
+if [ "$rc" -eq 0 ] || [ $(($(date +%s) - start)) -ge 15 ]; then
+    note "session end"
+    exit "$rc"
+fi
 # X fails (AddScreen/ScreenInit) while niri still holds the GPU: wait
 # for every niri process of this user to go away first.
 for _ in $(seq 20); do pgrep -u "$(id -u)" -x niri >/dev/null || break; sleep 0.5; done
 pgrep -u "$(id -u)" -x niri >/dev/null && { note "niri still running, killing"; pkill -KILL -u "$(id -u)" -x niri; sleep 1; }
 pgrep -u "$(id -u)" -a niri >>"$log" 2>&1
-note "X session"
+note "niri failed to start, X session"
 exec "$orig" "$@"
