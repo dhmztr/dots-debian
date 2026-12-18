@@ -5,7 +5,7 @@ Setup z NixOS (`nix-dots`) przeniesiony na Debiana 13: **xmonad** (X11) z
 u góry + launcher), **fish**, **wezterm**, **neovim** (AstroNvim). Bez Nixa,
 wallusta, tapet, dashboardu i file managera. Nic nie zależy od jednostek
 systemd: sesja startuje z `startx`, a wszystko inne odpala
-`xmonad/autostart`. Paleta kolorów (Rosé Pine) jest stała.
+`xmonad/autostart`. Paleta kolorów (czarny z szaro-czerwonymi akcentami) jest stała.
 
 ```
 xmonad/xmonad.hs     -> ~/.config/xmonad   (WM, layouty, wszystkie skróty, stan dla paska)
@@ -151,8 +151,8 @@ strony (`https://dev.antmicro.com`), a w okienku logowania wciśnij
 `Ctrl+Shift+B`. `bin/qute-bitwarden-auth` bierze wpis dla tej domeny i
 od razu loguje (przy kilku wpisach daje wybór).
 
-**qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie Rosé
-Pine i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy
+**qutebrowser** (`super+q`): sterowany klawiszami jak vim, w palecie motywu (czarny z czerwonym)
+i z Iosevką jak reszta, karty pionowo po lewej, pasek stanu tylko przy
 pisaniu, ciemne strony, blokowanie reklam (`adblock` z pip). Config w
 `qutebrowser/config.py`, opis skrótów na jego początku. Najważniejsze:
 `o`/`O` otwórz (w tej / nowej karcie), `f` kliknij link literami, `H`/`L`
@@ -610,16 +610,30 @@ work  | ~/dev/src      | wezterm; qutebrowser https://gitlab.firma.pl/dashboard/
   liniach), `<Leader>M`: taski (overseer: build/test z wynikiem i quickfixem),
   `<Leader>d`: debugger (nvim-dap + codelldb dla Rusta i C/C++).
 
-## Kolory
+## Kolory i tapeta
 
-Paleta jest w dwóch miejscach, które trzeba trzymać zgodne:
+Motyw: czarne tło (`#0a0a0a`), szare i czerwone akcenty (`#c42a30`,
+`#e0161e`), tapeta `wallpapers/no-one-is-safe.png`. Paleta jest w kilku
+miejscach, które trzeba trzymać zgodne:
 
-- `wezterm/wezterm.lua`: `colors` (`background`, `foreground`, `cursor_*`, `ansi`, `brights`)
-- `wal/colors-wal.vim`: te same wartości dla motywu nvim (neopywal)
+- `theme/colors.json`: źródło dla paska niri (install.sh kopiuje do
+  `~/.cache/wallust/colors.json`, te same wartości są domyślne w
+  `niri/quickshell/Theme/Colors.qml`)
+- `wezterm/wezterm.lua`: `colors`
+- `wal/colors-wal.vim`: motyw nvim (neopywal), install.sh kopiuje do `~/.cache/wal/`
+- `quickshell/Colors.qml`, `xmonad/xmonad.hs`, `dunst/dunstrc`,
+  `qutebrowser/config.py`, ramki okien w `niri/config.kdl`
 
-Domyślnie jest Rosé Pine (paleta wallusta z setupu NixOS). Po zmianie `wal/colors-wal.vim` uruchom
-ponownie `./install.sh`, bo kopiuje on paletę do `~/.cache/wal/`. Działający
-nvim przeładuje motyw sam. WezTerm przeładowuje config sam po zapisie.
+Po zmianie uruchom ponownie `./install.sh`. Działający nvim przeładuje motyw
+sam, WezTerm przeładowuje config sam po zapisie.
+
+Tapeta: install.sh linkuje `wallpapers/` do `~/.local/share/wallpapers`.
+Pod niri `awww`/`swww` odtwarzają animowaną wersję
+(`wallpapers/no-one-is-safe.gif`: napis pisze się literka po literce z
+kursorem, w pętli; generuje ją
+`python3 wallpapers/make-animated.py`), `swaybg` pokazuje statyczny PNG
+(`sudo apt install swaybg`). Pod xmonad statyczny PNG przez `hsetroot`.
+Inny plik: zmienna `WALLPAPER`.
 
 ## Różnice względem `main` (NixOS)
 

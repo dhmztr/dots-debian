@@ -1,4 +1,4 @@
-# qutebrowser: Rosé Pine like the rest of the setup (wezterm, quickshell,
+# qutebrowser: black/grey/red theme like the rest of the setup (wezterm, quickshell,
 # dunst), Iosevka Nerd Font, vertical tabs on the left, no status bar unless
 # typing, dark pages. Linked to ~/.config/qutebrowser/config.py by
 # install.sh; `:config-source` reloads it.
@@ -21,19 +21,19 @@ import os
 
 config.load_autoconfig(False)  # this file is the only source of settings
 
-# ---- palette (Rosé Pine, same values as quickshell/Colors.qml) ----------------
-base = "#191724"
-surface = "#1f1d2e"
-overlay = "#26233a"
-muted = "#6e6a86"
-subtle = "#908caa"
-text = "#e0def4"
-love = "#eb6f92"
-gold = "#f6c177"
-rose = "#ebbcba"
-pine = "#3986a6"
-foam = "#9ccfd8"
-iris = "#c4a7e7"
+# ---- palette (black with grey/red accents, as quickshell/Colors.qml) ----------
+base = "#0a0a0a"
+surface = "#161616"
+overlay = "#1c1c1c"
+muted = "#7a7a7a"
+subtle = "#9a9a9a"
+text = "#d4d4d4"
+love = "#e0161e"
+gold = "#b89a7a"
+rose = "#a8676b"
+pine = "#8a4a4e"
+foam = "#9a9a9a"
+iris = "#c42a30"
 
 # ---- fonts ---------------------------------------------------------------------
 c.fonts.default_family = "Iosevka Nerd Font"

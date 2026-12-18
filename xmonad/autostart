@@ -14,9 +14,12 @@ esac
 "$HOME/.local/bin/monitors"
 setxkbmap pl -option caps:escape
 xsetroot -cursor_name left_ptr
-# background colour: hsetroot sets _XROOTPMAP_ID, which picom draws; with
+# wallpaper (install.sh links wallpapers/ here; WALLPAPER overrides it), else
+# the background colour. hsetroot sets _XROOTPMAP_ID, which picom draws; with
 # plain `xsetroot -solid` the desktop is black under picom
-hsetroot -solid "#191724" 2>/dev/null || xsetroot -solid "#191724"
+wp="${WALLPAPER:-$HOME/.local/share/wallpapers/no-one-is-safe.png}"
+{ [ -f "$wp" ] && hsetroot -solid "#0a0a0a" -fill "$wp" 2>/dev/null; } ||
+    hsetroot -solid "#0a0a0a" 2>/dev/null || xsetroot -solid "#0a0a0a"
 # touchpad: tap to click + natural scroll (libinput)
 xinput list --name-only 2>/dev/null | grep -i touchpad | while read -r dev; do
     xinput set-prop "$dev" "libinput Tapping Enabled" 1 2>/dev/null
@@ -44,7 +47,7 @@ pgrep -f "cliphist daemon" >/dev/null || setsid -f cliphist daemon >/dev/null 2>
 # super+alt+l locks by hand
 if command -v xss-lock >/dev/null && ! pgrep -x xss-lock >/dev/null; then
     xset s 600 600
-    setsid -f xss-lock -l -- i3lock -c 191724 >/dev/null 2>&1
+    setsid -f xss-lock -l -- i3lock -c 0a0a0a >/dev/null 2>&1
 fi
 
 # notifications (Slack, screenshots, recording, OCR)
