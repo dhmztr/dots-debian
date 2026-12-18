@@ -1,5 +1,6 @@
 #!/bin/sh
-# screenrec region|output [audio]  -> start recording (ffmpeg x11grab)
+# screenrec region|output [audio]  -> start recording (ffmpeg x11grab under X,
+#                                     wf-recorder under Wayland/niri)
 # screenrec (again, any args)      -> stop; file goes to ~/Videos/Recordings
 #                                     and is copied to the clipboard
 set -u
@@ -8,6 +9,12 @@ notify() { command -v notify-send >/dev/null && notify-send -t 2500 "Screen reco
 # every failure is reported (notification + stderr), never a silent exit
 die() { echo "screenrec: $1" >&2; command -v notify-send >/dev/null && notify-send -u critical "Screen recording" "$1"; exit 1; }
 need() { for c; do command -v "$c" >/dev/null || die "missing: $c (sudo apt install $c)"; done; }
+# the niri session runs its own quickshell config (~/.config/niri/quickshell)
+wayland() { [ -n "${WAYLAND_DISPLAY:-}" ]; }
+qsipc() {
+    if wayland; then quickshell -p "$HOME/.config/niri/quickshell" ipc call "$@"
+    else quickshell ipc call "$@"; fi >/dev/null 2>&1 || true
+}
 
 # second press: stop the running recording and hand the file over
 if [ -f "$run.pid" ] && kill -0 "$(cat "$run.pid")" 2>/dev/null; then
@@ -21,10 +28,14 @@ if [ -f "$run.pid" ] && kill -0 "$(cat "$run.pid")" 2>/dev/null; then
     file="$(cat "$run.file")"
     rm -f "$run.pid" "$run.file"
     # bar indicator off (quickshell RecState)
-    quickshell ipc call rec stopped >/dev/null 2>&1 || true
+    qsipc rec stopped
     if [ -s "$file" ]; then
         # as a file (paste into Discord / a file manager), not raw bytes
-        printf 'file://%s\n' "$file" | xclip -selection clipboard -t text/uri-list >/dev/null 2>&1
+        if wayland; then
+            printf 'file://%s\n' "$file" | wl-copy -t text/uri-list
+        else
+            printf 'file://%s\n' "$file" | xclip -selection clipboard -t text/uri-list >/dev/null 2>&1
+        fi
         notify "Saved to $file (copied to clipboard)"
     else
         rm -f "$file"; notify "Recording failed (see $run.log)"
@@ -34,6 +45,37 @@ fi
 
 mode="${1:-region}"
 extra="${2:-}"
+
+if wayland; then
+    need wf-recorder wl-copy
+    dir="$HOME/Videos/Recordings"; mkdir -p "$dir"
+    file="$dir/$(date +%Y-%m-%d_%H-%M-%S).mp4"
+    set -- -f "$file"
+    case "$mode" in
+        output)  # focused monitor
+            need jq
+            set -- "$@" -o "$(niri msg -j focused-output | jq -r .name)" ;;
+        *)
+            need slurp
+            geom="$(slurp)" || exit 0   # Esc cancels
+            set -- "$@" -g "$geom" ;;
+    esac
+    if [ "$extra" = audio ]; then
+        need pactl
+        # desktop sound = monitor of the default output (not the mic)
+        set -- "$@" "--audio=$(pactl get-default-sink).monitor"
+    fi
+    : >"$run.log"
+    wf-recorder "$@" -c libx264 -p preset=veryfast -p crf=23 -x yuv420p >>"$run.log" 2>&1 &
+    pid=$!
+    sleep 0.5
+    kill -0 "$pid" 2>/dev/null || { rm -f "$file"; die "wf-recorder failed: $(tail -n 2 "$run.log")"; }
+    echo "$pid" > "$run.pid"; echo "$file" > "$run.file"
+    qsipc rec started "$file"
+    notify "Recording... press the same key again to stop"
+    exit 0
+fi
+
 need ffmpeg
 [ -n "${DISPLAY:-}" ] || die "DISPLAY is not set"
 dir="$HOME/Videos/Recordings"; mkdir -p "$dir"
@@ -99,5 +141,5 @@ if [ -z "$pid" ]; then
 fi
 echo "$pid" > "$run.pid"; echo "$file" > "$run.file"
 # bar indicator on: red dot + timer, click stops (quickshell RecState)
-quickshell ipc call rec started "$file" >/dev/null 2>&1 || true
+qsipc rec started "$file"
 notify "Recording... press the same key again to stop"

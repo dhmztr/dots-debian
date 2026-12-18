@@ -1,0 +1,460 @@
+// Debian without systemd: session programs (quickshell, wallpaper daemon,
+// Slack, pipewire) are started by ~/.config/niri/autostart below, not by
+// systemd user units.
+spawn-at-startup "sh" "-c" "exec \"$HOME/.config/niri/autostart\""
+
+// Lock handling: `lock` fires on loginctl lock-session (lid-close when docked, manual bind),
+// `before-sleep` locks ahead of suspend so lid-open lands on the lock screen.
+// qs-lock = the quickshell lock screen (skullsaver backdrop for 15 min, then it
+// blanks and powers the monitors off itself); falls back to gtklock when the
+// shell is not running. Locking twice is a no-op.
+spawn-at-startup "swayidle" "-w" \
+    "timeout" "600" "qs-lock" \
+    "before-sleep" "qs-lock" \
+    "lock" "qs-lock"
+
+// General Settings
+prefer-no-csd
+screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
+
+// Two Dell P2723D side by side. If they come out swapped, swap the x
+// positions (connector names: `niri msg outputs`).
+output "HDMI-A-1" {
+    mode "2560x1440@60.000"
+    position x=0 y=0
+    scale 1
+}
+
+output "HDMI-A-2" {
+    mode "2560x1440@60.000"
+    position x=2560 y=0
+    scale 1
+}
+
+input {
+    keyboard {
+        xkb {
+            layout "pl"
+            options "caps:escape"
+        }
+    }
+
+    touchpad {
+        tap
+        natural-scroll
+    }
+
+    focus-follows-mouse
+    workspace-auto-back-and-forth
+}
+
+hotkey-overlay {
+    skip-at-startup
+}
+
+cursor {
+    hide-when-typing
+    hide-after-inactive-ms 5000
+}
+
+overview {
+    backdrop-color "#1E1E2E"
+    workspace-shadow {
+        off
+    }
+}
+
+layer-rule {
+    match namespace="^awww-daemon$"
+    place-within-backdrop true
+}
+
+binds {
+    // ── System ───────────────────────────────────────────────────────
+    // MOD+S: quickshell key overview (Help/Help.qml) instead of niri's own
+    // overlay. It reads this block live: sections from the "// ── Name ──"
+    // comments, descriptions from hotkey-overlay-title
+    MOD+S            hotkey-overlay-title="Show shortcuts"                    { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-help\""; }
+    // MOD+O: quickshell's window overview (Overview/Overview.qml) - every
+    // workspace of the focused output with its columns and window titles.
+    // niri's own overview stays on MOD+ESCAPE (see Focus, below)
+    MOD+O            hotkey-overlay-title="Window overview"                   { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-overview\""; }
+    MOD+SHIFT+E      hotkey-overlay-title="Logout"                            { quit; }
+    MOD+ALT+W        hotkey-overlay-title="Restart Quickshell"                { spawn-sh "sh ~/.config/niri/quickshell/scripts/restart.sh"; }
+    MOD+ALT+L        hotkey-overlay-title="Lock screen"                       { spawn "loginctl" "lock-session"; }
+    // touchpad on/off - keyboard way back if it was disabled from the dashboard
+    MOD+ALT+T        hotkey-overlay-title="Toggle touchpad"                   { spawn-sh "sh ~/.config/niri/quickshell/scripts/qs-touchpad.sh toggle notify"; }
+    XF86TouchpadToggle allow-when-locked=true                                { spawn-sh "sh ~/.config/niri/quickshell/scripts/qs-touchpad.sh toggle notify"; }
+    // dashboard + side volume panel edge triggers off, TriggerStrip input-dead
+    MOD+G            hotkey-overlay-title="Toggle gaming mode"                { spawn-sh "quickshell -p ~/.config/niri/quickshell ipc call gaming toggle"; }
+
+    // ── Launch apps ──────────────────────────────────────────────────
+    MOD+RETURN       hotkey-overlay-title="Terminal (wezterm)"                { spawn-sh "wezterm"; }
+    MOD+B            hotkey-overlay-title="System monitor (btop)"             { spawn-sh "wezterm start --class btop -- btop"; }
+    MOD+C            hotkey-overlay-title="Calculator (qalc)"                 { spawn-sh "wezterm start --class qalc -- qalc"; }
+    MOD+Q            hotkey-overlay-title="Browser (floorp)"                  { spawn-sh "floorp"; }
+    MOD+R            hotkey-overlay-title="App launcher"                      { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-launcher\""; }
+    MOD+SHIFT+RETURN hotkey-overlay-title="Quick run"                        { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-quickrun\""; }
+    MOD+E            hotkey-overlay-title="Files"                             { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-fm\""; }
+
+    // ── Focus ────────────────────────────────────────────────────────
+    MOD+H            hotkey-overlay-title="Focus left"                        { focus-column-left; }
+    MOD+L            hotkey-overlay-title="Focus right"                       { focus-column-right; }
+    MOD+K            hotkey-overlay-title="Focus workspace up"                { focus-workspace-up; }
+    MOD+J            hotkey-overlay-title="Focus workspace down"              { focus-workspace-down; }
+    MOD+LEFT         hotkey-overlay-title="Focus left"                        { focus-column-left; }
+    MOD+RIGHT        hotkey-overlay-title="Focus right"                       { focus-column-right; }
+    MOD+UP           hotkey-overlay-title="Focus window up"                   { focus-window-up; }
+    MOD+DOWN         hotkey-overlay-title="Focus window down"                 { focus-window-down; }
+    MOD+HOME         hotkey-overlay-title="Focus first column"                { focus-column-first; }
+    MOD+END          hotkey-overlay-title="Focus last column"                 { focus-column-last; }
+    MOD+TAB          hotkey-overlay-title="Previous workspace"                { focus-workspace-previous; }
+
+    // ── Move windows ─────────────────────────────────────────────────
+    MOD+SHIFT+H      hotkey-overlay-title="Move column left"                  { move-column-left; }
+    MOD+SHIFT+L      hotkey-overlay-title="Move column right"                 { move-column-right; }
+    MOD+SHIFT+K      hotkey-overlay-title="Move to workspace up"              { move-column-to-workspace-up; }
+    MOD+SHIFT+J      hotkey-overlay-title="Move to workspace down"            { move-column-to-workspace-down; }
+    MOD+SHIFT+LEFT   hotkey-overlay-title="Move column left"                  { move-column-left; }
+    MOD+SHIFT+RIGHT  hotkey-overlay-title="Move column right"                 { move-column-right; }
+    MOD+SHIFT+UP     hotkey-overlay-title="Move window up"                    { move-window-up; }
+    MOD+SHIFT+DOWN   hotkey-overlay-title="Move window down"                  { move-window-down; }
+    MOD+SHIFT+HOME   hotkey-overlay-title="Move to first column"              { move-column-to-first; }
+    MOD+SHIFT+END    hotkey-overlay-title="Move to last column"               { move-column-to-last; }
+
+    // ── Monitors ─────────────────────────────────────────────────────
+    MOD+CTRL+H       hotkey-overlay-title="Focus monitor left"                { focus-monitor-left; }
+    MOD+CTRL+L       hotkey-overlay-title="Focus monitor right"               { focus-monitor-right; }
+    MOD+CTRL+K       hotkey-overlay-title="Focus monitor up"                  { focus-monitor-up; }
+    MOD+CTRL+J       hotkey-overlay-title="Focus monitor down"                { focus-monitor-down; }
+    MOD+CTRL+LEFT    hotkey-overlay-title="Focus monitor left"                { focus-monitor-left; }
+    MOD+CTRL+RIGHT   hotkey-overlay-title="Focus monitor right"               { focus-monitor-right; }
+    MOD+CTRL+UP      hotkey-overlay-title="Focus monitor up"                  { focus-monitor-up; }
+    MOD+CTRL+DOWN    hotkey-overlay-title="Focus monitor down"                { focus-monitor-down; }
+
+    MOD+SHIFT+CTRL+H     hotkey-overlay-title="Move to monitor left"          { move-column-to-monitor-left; }
+    MOD+SHIFT+CTRL+L     hotkey-overlay-title="Move to monitor right"         { move-column-to-monitor-right; }
+    MOD+SHIFT+CTRL+K     hotkey-overlay-title="Move to monitor up"            { move-column-to-monitor-up; }
+    MOD+SHIFT+CTRL+J     hotkey-overlay-title="Move to monitor down"          { move-column-to-monitor-down; }
+    MOD+SHIFT+CTRL+LEFT  hotkey-overlay-title="Move to monitor left"          { move-column-to-monitor-left; }
+    MOD+SHIFT+CTRL+RIGHT hotkey-overlay-title="Move to monitor right"         { move-column-to-monitor-right; }
+    MOD+SHIFT+CTRL+UP    hotkey-overlay-title="Move to monitor up"            { move-column-to-monitor-up; }
+    MOD+SHIFT+CTRL+DOWN  hotkey-overlay-title="Move to monitor down"          { move-column-to-monitor-down; }
+
+    // ── Workspaces ───────────────────────────────────────────────────
+    MOD+ESCAPE       hotkey-overlay-title="Overview"          repeat=false    { toggle-overview; }
+    MOD+1            hotkey-overlay-title=null                                   { focus-workspace 1; }
+    MOD+2            hotkey-overlay-title=null                                   { focus-workspace 2; }
+    MOD+3            hotkey-overlay-title=null                                   { focus-workspace 3; }
+    MOD+4            hotkey-overlay-title=null                                   { focus-workspace 4; }
+    MOD+5            hotkey-overlay-title=null                                   { focus-workspace 5; }
+    MOD+6            hotkey-overlay-title=null                                   { focus-workspace 6; }
+    MOD+7            hotkey-overlay-title=null                                   { focus-workspace 7; }
+    MOD+8            hotkey-overlay-title=null                                   { focus-workspace 8; }
+    MOD+9            hotkey-overlay-title=null                                   { focus-workspace 9; }
+    MOD+SHIFT+1      hotkey-overlay-title=null                           { move-column-to-workspace 1; }
+    MOD+SHIFT+2      hotkey-overlay-title=null                           { move-column-to-workspace 2; }
+    MOD+SHIFT+3      hotkey-overlay-title=null                           { move-column-to-workspace 3; }
+    MOD+SHIFT+4      hotkey-overlay-title=null                           { move-column-to-workspace 4; }
+    MOD+SHIFT+5      hotkey-overlay-title=null                           { move-column-to-workspace 5; }
+    MOD+SHIFT+6      hotkey-overlay-title=null                           { move-column-to-workspace 6; }
+    MOD+SHIFT+7      hotkey-overlay-title=null                           { move-column-to-workspace 7; }
+    MOD+SHIFT+8      hotkey-overlay-title=null                           { move-column-to-workspace 8; }
+    MOD+SHIFT+9      hotkey-overlay-title=null                           { move-column-to-workspace 9; }
+
+    MOD+WHEELSCROLLDOWN              cooldown-ms=100 { focus-workspace-down; }
+    MOD+WHEELSCROLLUP                cooldown-ms=100 { focus-workspace-up; }
+    MOD+SHIFT+WHEELSCROLLDOWN        cooldown-ms=100 { move-column-to-workspace-down; }
+    MOD+SHIFT+WHEELSCROLLUP          cooldown-ms=100 { move-column-to-workspace-up; }
+    MOD+WHEELSCROLLRIGHT                             { focus-column-right; }
+    MOD+WHEELSCROLLLEFT                              { focus-column-left; }
+    MOD+CTRL+WHEELSCROLLRIGHT                        { move-column-right; }
+    MOD+CTRL+WHEELSCROLLLEFT                         { move-column-left; }
+
+    // ── Window management ────────────────────────────────────────────
+    MOD+SHIFT+C      hotkey-overlay-title="Close window"                      { close-window; }
+    MOD+T            hotkey-overlay-title="Toggle floating"                   { toggle-window-floating; }
+    MOD+F            hotkey-overlay-title="Fullscreen"                        { fullscreen-window; }
+    MOD+M            hotkey-overlay-title="Maximize column"                   { maximize-column; }
+    MOD+ALT+C        hotkey-overlay-title="Center column"                     { center-column; }
+    MOD+CTRL+C       hotkey-overlay-title="Center all visible columns"        { center-visible-columns; }
+
+    // ── Resize ───────────────────────────────────────────────────────
+    MOD+BRACKETLEFT        hotkey-overlay-title="Shrink column width"         { set-column-width "-10%"; }
+    MOD+BRACKETRIGHT       hotkey-overlay-title="Grow column width"           { set-column-width "+10%"; }
+    MOD+SHIFT+BRACKETLEFT  hotkey-overlay-title="Shrink window height"        { set-window-height "-10%"; }
+    MOD+SHIFT+BRACKETRIGHT hotkey-overlay-title="Grow window height"          { set-window-height "+10%"; }
+    MOD+CTRL+WHEELSCROLLDOWN                                                  { set-window-height "-5%"; }
+    MOD+CTRL+WHEELSCROLLUP                                                    { set-window-height "+5%"; }
+
+    // ── Screenshot & tools ───────────────────────────────────────────
+    MOD+SHIFT+S      hotkey-overlay-title="Screenshot region"                 { screenshot; }
+    MOD+CTRL+SHIFT+S hotkey-overlay-title="Screenshot region + annotate"      { spawn "shot-edit"; }
+    Print            hotkey-overlay-title="Screenshot region (quick)"         { screenshot; }
+    MOD+CTRL+S       hotkey-overlay-title="Screenshot window"                 { screenshot-window write-to-disk=true; }
+    // screen recording: same key again stops, saves to ~/Videos/Recordings + clipboard
+    MOD+SHIFT+R      hotkey-overlay-title="Record region (again: stop)"       { spawn-sh "screenrec region"; }
+    MOD+CTRL+R       hotkey-overlay-title="Record screen (again: stop)"       { spawn-sh "screenrec output"; }
+    MOD+ALT+R        hotkey-overlay-title="Record region + audio"             { spawn-sh "screenrec region audio"; }
+    MOD+P            hotkey-overlay-title="Color picker"                      { spawn-sh "pgrep -x hyprpicker >/dev/null || hyprpicker -a"; }
+    MOD+Period       hotkey-overlay-title="Emoji picker"                      { spawn-sh "echo emoji > \"$XDG_RUNTIME_DIR/qs-launcher\""; }
+    MOD+SHIFT+T      hotkey-overlay-title="OCR region to clipboard"           { spawn-sh "ocr-clip"; }
+    MOD+SHIFT+A      hotkey-overlay-title="Toggle mic self-monitor"          { spawn-sh "pkill -f '^pw-loopback.*easyeffects_source' || pw-loopback --capture-props=target.object=easyeffects_source --playback-props=target.object=alsa_output.pci-0000_06_00.6.analog-stereo"; }
+
+    // media keys (the volume OSD in quickshell follows PipeWire, so it shows
+    // for these as well)
+    XF86AudioRaiseVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.5" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute         allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioMicMute      allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86AudioPlay         allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext         allow-when-locked=true { spawn "playerctl" "next"; }
+    XF86AudioPrev         allow-when-locked=true { spawn "playerctl" "previous"; }
+    XF86MonBrightnessUp   allow-when-locked=true { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn "brightnessctl" "set" "5%-"; }
+}
+
+
+// Layout Settings
+layout {
+    // breathing room between windows and around the floating bar
+    gaps 12
+    center-focused-column "on-overflow"
+    background-color "transparent"
+
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+    }
+
+    focus-ring {
+        width 0
+        active-color "#2E3440"
+    }
+
+    // thin border marks the focused window. Neutral translucent tones so it
+    // suits every wallust palette
+    border {
+        width 2
+        active-color "#ffffff40"
+        inactive-color "#ffffff0d"
+    }
+
+    shadow {
+        on
+        softness 30
+        spread 4
+        offset x=0 y=6
+        color "#00000070"
+    }
+
+    insert-hint {
+        off
+        color "#2E3440"
+    }
+
+    struts {}
+}
+
+// Animation Settings
+animations {
+    workspace-switch {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+    window-open {
+        duration-ms 200
+        curve "ease-out-quad"
+    }
+    window-close {
+        duration-ms 200
+        curve "ease-out-cubic"
+    }
+    horizontal-view-movement {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+    window-movement {
+        spring damping-ratio=1.0 stiffness=800 epsilon=0.0001
+    }
+    window-resize {
+        spring damping-ratio=1.0 stiffness=1000 epsilon=0.0001
+    }
+    config-notification-open-close {
+        spring damping-ratio=0.6 stiffness=1200 epsilon=0.001
+    }
+    screenshot-ui-open {
+        duration-ms 300
+        curve "ease-out-quad"
+    }
+    overview-open-close {
+        spring damping-ratio=1.0 stiffness=900 epsilon=0.0001
+    }
+}
+
+// rounded windows everywhere (clip so client content follows the corners)
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
+
+window-rule {
+    // desktop Bitwarden app + floorp extension popup (title arrives after
+    // open, but app-id "floorp" + the Extension title is enough to float it)
+    match app-id=r#"(?i)bitwarden"#
+    match app-id=r#"floorp"# title=r#"(?i)bitwarden"#
+    match app-id=r#"floorp"# title=r#"Extension:"#
+    // niri open-floating only fires at map time; the floorp extension popup
+    // maps with an empty title so it can't be auto-floated. The size clamp still
+    // applies dynamically → press MOD+T to float it (centered at 420x640).
+    open-floating true
+    min-width 420
+    max-width 420
+    min-height 640
+    max-height 640
+}
+
+window-rule {
+    match app-id=r#"floorp"#
+    match app-id=r#"vesktop"#
+    match app-id=r#"obsidian$"#
+    exclude title=r#"Bitwarden"#
+    exclude title=r#"Extension:"#
+    open-maximized true
+}
+
+window-rule {
+    match title=r#".*(Open|Save|Select).*"#
+    exclude app-id=r#"floorp"#
+    exclude app-id=r#"vesktop"#
+    // These rules match on TITLE, and unlike open-floating (map time only) the
+    // size clamp below re-applies whenever a title changes. wezterm's title is
+    // live - it carries the project/directory name and the running program - so
+    // a terminal that merely passed through a title containing "Select", "Open"
+    // or "Save" was being clamped mid-session and visibly shrank. Dialogs are
+    // what these rules are for; a terminal never is.
+    exclude app-id=r#"^org\.wezfurlong\.wezterm$"#
+    open-floating true
+    default-column-width { proportion 0.0; }
+    max-width 800
+    max-height 1000
+}
+
+window-rule {
+    match title=r#".*File.*"#
+    exclude app-id=r#"floorp"#
+    exclude app-id=r#"vesktop"#
+    // same reason as the rule above: a live terminal title must not be clamped
+    exclude app-id=r#"^org\.wezfurlong\.wezterm$"#
+    open-floating true
+    default-column-width { proportion 0.0; }
+    max-width 800
+    max-height 1000
+}
+
+window-rule {
+    match app-id=r#"org\.gtk\.FileChooserDialog"#
+    open-floating true
+    default-column-width { proportion 0.0; }
+    max-width 800
+    max-height 1000
+}
+
+window-rule {
+    match title=r#".*Sign in - Google Accounts - Mozilla Firefox"#
+    open-floating true
+}
+
+window-rule {
+    match title=r#".*(Dialog|Properties|Preferences|Settings|Rename).*"#
+    exclude app-id=r#"floorp"#
+    exclude app-id=r#"vesktop"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"zenity"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"org\.kde\.polkit-kde-authentication-agent-1"#
+    open-floating true
+}
+
+window-rule {
+    match title=r#".*Authentication.*"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"org\.keepassxc\.KeePassXC"# title=r#".*Auto-Type.*"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"Bitwarden"# title=r#".*unlock.*"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"nm-connection-editor"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"blueman-manager"#
+    open-floating true
+}
+
+window-rule {
+    match app-id=r#"pwvucontrol$"#
+    open-floating true
+}
+
+// btop and qalc run inside wezterm, so without `wezterm start --class` they
+// would carry wezterm's own app-id and match every terminal. The binds above
+// set the class; these rules match it. Sizes are even so they land on whole
+// physical pixels at the panel's 1.5 scale.
+window-rule {
+    match app-id=r#"^btop$"#
+    open-floating true
+    default-column-width { fixed 1200; }
+    default-window-height { fixed 800; }
+}
+
+window-rule {
+    match app-id=r#"^qalc$"#
+    open-floating true
+    default-column-width { fixed 700; }
+    default-window-height { fixed 500; }
+}
+
+window-rule {
+    match app-id=r#"^com\.gabm\.satty$"#
+    open-floating true
+}
+
+
+window-rule {
+    match is-active=false
+    opacity 0.9
+}
+
+// Environment Variables
+environment {
+
+    ELECTRON_OZONE_PLATFORM_HINT "auto"
+    XDG_SESSION_TYPE "wayland"
+    XDG_CURRENT_DESKTOP "niri"
+    QT_QPA_PLATFORM "wayland"
+    QT_QPA_PLATFORMTHEME "gtk3"
+    QT_QPA_PLATFORMTHEME_QT6 "gtk3"
+    QT_WAYLAND_DISABLE_WINDOWDECORATION "1"
+    QT_AUTO_SCREEN_SCALE_FACTOR "1"
+    GDK_BACKEND "wayland,x11"
+    MOZ_ENABLE_WAYLAND "1"
+    MOZ_DBUS_REMOTE "1"
+    _JAVA_AWT_WM_NONREPARENTING "1"
+    SDL_VIDEODRIVER "wayland"
+    CLUTTER_BACKEND "wayland"
+}
