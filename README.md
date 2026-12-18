@@ -269,6 +269,8 @@ kilka minut.
 
 ### Prawdziwy niri zamiast sesji X (`bin/startsession-niri`)
 
+Całość krok po kroku, od zera, z wyjaśnieniem dlaczego tak: [NIRI.md](NIRI.md).
+
 Na maszynie bez systemd, gdzie logowanie uruchamia `bash -c startsession`
 (skrypt `/usr/bin/startsession` startuje `startxfce4`, czyli X z
 `/etc/xdg/xfce4/xinitrc`), da się zamiast X uruchomić prawdziwy niri: każdy
