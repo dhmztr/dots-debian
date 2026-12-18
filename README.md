@@ -633,7 +633,10 @@ Pod niri `awww`/`swww` odtwarzają animowaną wersję
 kursorem, w pętli; generuje ją
 `python3 wallpapers/make-animated.py`), `swaybg` pokazuje statyczny PNG
 (`sudo apt install swaybg`). Pod xmonad statyczny PNG przez `hsetroot`.
-Inny plik: zmienna `WALLPAPER`.
+Tapeta jest tylko na głównym monitorze (`HDMI-A-1`), drugi ma czarne tło.
+Inny plik: zmienna `WALLPAPER`, inny monitor: `WALLPAPER_OUTPUT` (`"*"` =
+wszystkie). Obie ustawia się w bloku `environment` w `niri/config.kdl`, z
+pełną ścieżką (niri nie rozwija `~`).
 
 ## Różnice względem `main` (NixOS)
 
