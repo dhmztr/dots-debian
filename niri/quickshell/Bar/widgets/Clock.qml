@@ -16,7 +16,7 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.showDate ? Qt.formatDate(root.currentTime,"dd") : Qt.formatTime(root.currentTime,"hh")
             font.family: "Iosevka Nerd Font"; font.pixelSize: 16; font.bold: true
-            color: Colors.foreground
+            color: Colors.color6 // hour / day in grey, minutes / month in red
         }
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
