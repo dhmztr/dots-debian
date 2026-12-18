@@ -279,8 +279,10 @@ okno, rozciąga je na cały ekran i daje mu fokus (potrzebny `xdotool`). W
 exec "$HOME/.local/bin/niri-x11"
 ```
 
-Wyjście: `Super+Shift+E`, potem Enter; sesja X kończy się razem z niri.
-Taki niri działa wolniej i nie przełącza tty. Pełny niri tylko z gołego tty:
+W oknie niri klawiszem `Mod` jest **Alt**, nie Super (`Alt+T` terminal,
+`Alt+Shift+E` i Enter wyjście; sesja X kończy się razem z niri). Super w
+oknie: w `~/.config/niri/config.kdl` `input { mod-key-nested "Super"; }`
+(niri 25.05+). Taki niri działa wolniej i nie przełącza tty. Pełny niri tylko z gołego tty:
 `niri-session` (z systemd) albo `niri --session`.
 
 ## Skróty (super = klawisz Windows)

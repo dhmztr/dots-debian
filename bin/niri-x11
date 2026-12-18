@@ -7,7 +7,8 @@
 #
 #   exec "$HOME/.local/bin/niri-x11"      (in the xinitrc, instead of exec niri)
 #
-# Needs xdotool. Nested niri is a test mode (slower, no tty switching, no
+# Inside the window niri's Mod key is Alt, not Super (mod-key-nested in
+# config.kdl changes that). Needs xdotool. Nested niri is a test mode (slower, no tty switching, no
 # output setup of its own); the real thing is `niri-session` from a tty.
 command -v niri >/dev/null || { echo "niri-x11: niri is not installed" >&2; exit 1; }
 command -v xdotool >/dev/null || exec niri "$@"   # no xdotool: at least start it
