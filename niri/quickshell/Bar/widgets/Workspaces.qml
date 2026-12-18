@@ -80,10 +80,12 @@ Item {
         y: root.shownIndex >= 0 ? root.shownIndex * 16 + 3 : 0
         x: (44 - 28) / 2
         width: 28; height: 8; radius: 4
-        color: Colors.color4
-        // dimmed while the focus sits on another output
-        opacity: root.hasFocus ? 1 : 0.55
+        // red only on the output with focus; elsewhere a grey pill like the
+        // dots, so no focus mark is left on the other monitor
+        color: root.hasFocus ? Colors.color4 : Colors.muted
+        opacity: root.hasFocus ? 1 : 0.45
         Behavior on y { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on color { ColorAnimation { duration: 180 } }
         Behavior on opacity { NumberAnimation { duration: 180 } }
 
         // Soft glow halo behind the pill
@@ -123,8 +125,9 @@ Item {
                 width: colStrip.markWidth
                 height: 3
                 radius: 1.5
-                color: colBar.modelData.focused ? Colors.color4 : Colors.muted
-                opacity: colBar.modelData.focused ? 1 : 0.4
+                readonly property bool lit: colBar.modelData.focused && root.hasFocus
+                color: colBar.lit ? Colors.color4 : Colors.muted
+                opacity: colBar.lit ? 1 : 0.4
                 Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
             }
         }
