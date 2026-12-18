@@ -1,6 +1,6 @@
 # Notifications (Slack, screenshots, recording, OCR). Started by
 # ~/.config/xmonad/autostart.
-# Rosé Pine, same palette as wezterm / quickshell.
+# black/grey/red theme, same palette as wezterm / quickshell.
 
 [global]
     monitor = 0
@@ -15,7 +15,7 @@
     padding = 10
     horizontal_padding = 12
     frame_width = 2
-    frame_color = "#c4a7e7"
+    frame_color = "#c42a30"
     separator_color = frame
     corner_radius = 10
     font = Iosevka Nerd Font 11
@@ -30,20 +30,20 @@
     mouse_right_click = close_current
 
 [urgency_low]
-    background = "#191724"
-    foreground = "#e0def4"
-    frame_color = "#6e6a86"
+    background = "#0a0a0a"
+    foreground = "#d4d4d4"
+    frame_color = "#4a4a4a"
     timeout = 4
 
 [urgency_normal]
-    background = "#191724"
-    foreground = "#e0def4"
+    background = "#0a0a0a"
+    foreground = "#d4d4d4"
     timeout = 8
 
 [urgency_critical]
-    background = "#191724"
-    foreground = "#e0def4"
-    frame_color = "#eb6f92"
+    background = "#0a0a0a"
+    foreground = "#d4d4d4"
+    frame_color = "#e0161e"
     timeout = 0
 
 # every Slack notification bumps the unread counter on the bar's Slack button

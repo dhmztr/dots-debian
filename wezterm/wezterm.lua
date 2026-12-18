@@ -1,6 +1,6 @@
 -- WezTerm - same look as the NixOS ghostty setup, with a static palette
--- instead of wallust. Change the colours here AND in
--- ~/.cache/wal/colors-wal.vim (nvim) to keep both in sync (see README "Kolory").
+-- instead of wallust. Change the colours in theme/colors.json, here AND in
+-- wal/colors-wal.vim (nvim) to keep them in sync (see README "Kolory").
 -- WezTerm reloads this file on save.
 local wezterm = require 'wezterm'
 local config = wezterm.config_builder()
@@ -26,25 +26,24 @@ config.bold_brightens_ansi_colors = 'No'
 config.inactive_pane_hsb = { hue = 1.0, saturation = 1.0, brightness = 1.0 }
 config.foreground_text_hsb = { hue = 1.0, saturation = 1.0, brightness = 1.0 }
 
--- palette (Rosé Pine, from wallust on the NixOS setup)
+-- palette: black with grey/red accents (theme/colors.json)
 config.colors = {
-  background = '#191724',
-  foreground = '#e0def4',
-  cursor_bg = '#e0def4',
-  cursor_fg = '#191724',
-  cursor_border = '#e0def4',
-  -- ghostty's default selection: foreground/background swapped
-  selection_fg = '#191724',
-  selection_bg = '#e0def4',
-  scrollbar_thumb = '#26233a',
-  split = '#6e6a86',
+  background = '#0a0a0a',
+  foreground = '#d4d4d4',
+  cursor_bg = '#d4d4d4',
+  cursor_fg = '#0a0a0a',
+  cursor_border = '#d4d4d4',
+  selection_fg = '#f0f0f0',
+  selection_bg = '#5a1a1e',
+  scrollbar_thumb = '#2a2a2a',
+  split = '#4a4a4a',
   ansi = {
-    '#26233a', '#eb6f92', '#9ccfd8', '#f6c177',
-    '#3986a6', '#c4a7e7', '#ebbcba', '#e0def4',
+    '#1c1c1c', '#e0161e', '#8a9a86', '#b89a7a',
+    '#c42a30', '#8a4a4e', '#9a9a9a', '#d4d4d4',
   },
   brights = {
-    '#6e6a86', '#eb6f92', '#9ccfd8', '#f6c177',
-    '#3986a6', '#c4a7e7', '#ebbcba', '#e0def4',
+    '#4a4a4a', '#ff3b3f', '#a3b39f', '#d1b391',
+    '#d13a3f', '#a8676b', '#b8b8b8', '#f0f0f0',
   },
 }
 

@@ -62,14 +62,17 @@ cursor {
 }
 
 overview {
-    backdrop-color "#1E1E2E"
+    backdrop-color "#0a0a0a"
     workspace-shadow {
         off
     }
 }
 
+// wallpaper also behind the overview (awww / swww / swaybg)
 layer-rule {
     match namespace="^awww-daemon$"
+    match namespace="^swww-daemon$"
+    match namespace="^wallpaper$"
     place-within-backdrop true
 }
 
@@ -234,15 +237,15 @@ layout {
 
     focus-ring {
         width 0
-        active-color "#2E3440"
+        active-color "#c42a30"
     }
 
-    // thin border marks the focused window. Neutral translucent tones so it
-    // suits every wallust palette
+    // thin border marks the focused window: red accent (theme/colors.json),
+    // unfocused windows get a faint grey edge
     border {
         width 2
-        active-color "#ffffff40"
-        inactive-color "#ffffff0d"
+        active-color "#c42a30b0"
+        inactive-color "#ffffff12"
     }
 
     shadow {
@@ -255,7 +258,7 @@ layout {
 
     insert-hint {
         off
-        color "#2E3440"
+        color "#c42a3080"
     }
 
     struts {}
