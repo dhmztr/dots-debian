@@ -300,7 +300,7 @@ zmianach w repo trzeba ją zainstalować ponownie.
 
 Bez pliku `~/.config/startsession-niri` nic się nie zmienia: od razu startuje
 zwykła sesja X. Najpierw próba, po której niri sam się zamyka po 60 s i
-startuje X. Próba jest jednorazowa: plik znika przed startem niri, więc gdy
+sesja się kończy. Próba jest jednorazowa: plik znika przed startem niri, więc gdy
 coś zawiśnie, restart daje zwykłą sesję X:
 
 ```sh
@@ -313,9 +313,10 @@ Wyloguj się i zaloguj. Gdy działa, na stałe:
 echo > ~/.config/startsession-niri
 ```
 
-Powrót do X na stałe: `rm ~/.config/startsession-niri`. Po każdym wyjściu z
-niri (`Super+Shift+E`, błąd, koniec próby, odmowa `sudo -n`) startuje zwykły
-X, a dopiero wyjście z xmonada kończy sesję. Logi autostartu niri:
+Powrót do X na stałe: `rm ~/.config/startsession-niri`. Wyjście z niri
+(`Super+Shift+E`, koniec próby) kończy sesję, bez X po nim. X startuje tylko,
+gdy niri w ogóle nie wystartował (błąd w ciągu 15 s, odmowa `sudo -n`), żeby
+zepsuty niri nie odciął pulpitu. Logi autostartu niri:
 `~/.cache/niri-autostart.log` (środowisko, `wayland-info`) i
 `~/.cache/niri-quickshell.log`. W tym trybie nie działają dodatki ze `startsession` (blokada
 `xss-lock`, wygaszacz `xset`). Log `seatd`: `/run/niri-vt-seatd.log`. Każde uruchomienie
