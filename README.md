@@ -188,8 +188,11 @@ Debian nie ma wezterma w repo. Oficjalne repo apt projektu:
 curl -fsSL https://apt.fury.io/wez/gpg.key | sudo gpg --yes --dearmor -o /usr/share/keyrings/wezterm-fury.gpg
 echo 'deb [signed-by=/usr/share/keyrings/wezterm-fury.gpg] https://apt.fury.io/wez/ * *' | sudo tee /etc/apt/sources.list.d/wezterm.list
 sudo chmod 644 /usr/share/keyrings/wezterm-fury.gpg
-sudo apt update && sudo apt install wezterm
+sudo apt update && sudo apt install wezterm-nightly
 ```
+
+`wezterm-nightly`, nie `wezterm`: ostatnie stabilne wydanie (20240203) pod
+Waylandem (niri) startuje, ale nie otwiera okna. Pod X działają oba.
 
 Alternatywa: `.deb` dla Debiana 12 z
 [releases](https://github.com/wezterm/wezterm/releases) albo
