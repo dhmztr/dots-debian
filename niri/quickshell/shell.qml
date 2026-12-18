@@ -7,12 +7,6 @@ import "./Bar"
 import "./Bar/Dashboard"
 import "./Launcher"
 import "./Notifications"
-import "./OSD"
-import "./FileManager"
-import "./Lock"
-import "./Polkit"
-import "./Help"
-import "./Overview"
 
 ShellRoot {
     Variants {
@@ -31,15 +25,6 @@ ShellRoot {
         model: Quickshell.screens
         NotifWindow {}
     }
-    Variants {
-        model: Quickshell.screens
-        OSD {}
-    }
     Launcher {}
     QuickRun {}
-    FileManager {}
-    LockScreen {}
-    PolkitDialog {}
-    Help {}
-    Overview {}
 }
