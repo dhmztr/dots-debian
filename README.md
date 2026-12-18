@@ -289,7 +289,8 @@ sudo ln -sf ~/dots-debian/bin/startsession-niri /usr/local/bin/startsession
 
 Bez pliku `~/.config/startsession-niri` nic się nie zmienia: od razu startuje
 zwykła sesja X. Najpierw próba, po której niri sam się zamyka po 60 s i
-startuje X (bez restartu, nawet gdy klawiatura nie działa):
+startuje X. Próba jest jednorazowa: plik znika przed startem niri, więc gdy
+coś zawiśnie, restart daje zwykłą sesję X:
 
 ```sh
 echo 60 > ~/.config/startsession-niri

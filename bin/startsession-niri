@@ -8,8 +8,9 @@
 # It runs niri only while ~/.config/startsession-niri exists, otherwise it
 # hands over to /usr/bin/startsession (the normal X session) right away.
 #   touch ~/.config/startsession-niri          niri from the next login
-#   echo 60 > ~/.config/startsession-niri      trial: niri is killed after
-#                                              60 s, then the X session starts
+#   echo 60 > ~/.config/startsession-niri      one-shot trial: the file is
+#                                              removed before niri starts, niri
+#                                              is killed after 60 s, then X
 #   rm ~/.config/startsession-niri             back to X
 # If niri fails (exits non-zero), the X session starts too. niri gets the GPU
 # and input devices from logind (TakeControl) itself, so the stock script's
@@ -26,6 +27,9 @@ mkdir -p "${log%/*}"
 note() { echo "$(date '+%F %T') $*" >>"$log"; }
 
 limit=$(tr -dc 0-9 <"$flag")
+# A trial is one-shot: if anything after this hangs, the next login (or a
+# reboot) is the plain X session again.
+[ -n "$limit" ] && rm -f "$flag"
 note "== session ${XDG_SESSION_ID:-?} seat ${XDG_SEAT:-?} vt ${XDG_VTNR:-?}" \
     "runtime ${XDG_RUNTIME_DIR:-unset} limit ${limit:-none}"
 {
@@ -53,6 +57,11 @@ rc=$?
 note "niri exit $rc after $(($(date +%s) - start)) s"
 
 if [ -n "$limit" ] || [ "$rc" -ne 0 ]; then
+    # X fails (AddScreen/ScreenInit) while niri still holds the GPU: wait
+    # for every niri process of this user to go away first.
+    for _ in $(seq 20); do pgrep -u "$(id -u)" -x niri >/dev/null || break; sleep 0.5; done
+    pgrep -u "$(id -u)" -x niri >/dev/null && { note "niri still running, killing"; pkill -KILL -u "$(id -u)" -x niri; sleep 1; }
+    pgrep -u "$(id -u)" -a niri >>"$log" 2>&1
     note "X session"
     exec "$orig" "$@"
 fi
