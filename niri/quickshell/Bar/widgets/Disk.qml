@@ -13,5 +13,5 @@ BarIconButton {
     hoverColor: Colors.color4
     tooltipText: "Disk  " + Math.round(diskPercent) + "%  ·  click for btop"
     onClicked: btopProc.running = true
-    Process { id: btopProc; command: ["sh", "-c", "wezterm start --class btop -- btop"] }
+    Process { id: btopProc; command: ["sh", "-c", "wezterm start --always-new-process --class btop -- btop"] }
 }
