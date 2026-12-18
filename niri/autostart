@@ -2,6 +2,14 @@
 # Session programs for niri on Debian, started once by niri (spawn-at-startup
 # in config.kdl). No systemd user units, so everything starts here.
 
+log="$HOME/.cache/niri-autostart.log"
+{
+    echo "== $(date '+%F %T')"
+    env | grep -E '^(WAYLAND_DISPLAY|XDG_RUNTIME_DIR|XDG_SESSION|XDG_CURRENT|DISPLAY|DBUS|PATH|QT_|GDK_)' | sort
+    ls -la "${XDG_RUNTIME_DIR:-/nonexistent}"
+    id
+} >"$log" 2>&1
+
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) export PATH="$HOME/.local/bin:$PATH" ;;
@@ -24,8 +32,15 @@ elif command -v swww-daemon >/dev/null; then
 fi
 
 # bar, launcher, notifications, OSD, lock screen, polkit agent
+# its output: ~/.cache/niri-quickshell.log
 pgrep -f "quickshell -p $HOME/.config/niri/quickshell" >/dev/null ||
-    setsid -f quickshell -p "$HOME/.config/niri/quickshell" >/dev/null 2>&1
+    setsid -f quickshell -p "$HOME/.config/niri/quickshell" >"$HOME/.cache/niri-quickshell.log" 2>&1
+# a plain Wayland client as a probe: if this fails, nothing can reach niri
+if command -v wayland-info >/dev/null; then
+    wayland-info >/dev/null 2>>"$log" && echo "wayland-info: ok" >>"$log" ||
+        echo "wayland-info: FAILED" >>"$log"
+fi
+{ sleep 3; echo "-- after 3 s:"; pgrep -af quickshell; } >>"$log" 2>&1 &
 
 # Slack in the tray, once the bar's tray is up
 command -v slack >/dev/null && setsid -f slack-autostart >/dev/null 2>&1
