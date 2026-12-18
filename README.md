@@ -290,7 +290,10 @@ exec "$HOME/.local/bin/niri-tty"
 ```
 
 Bez zainstalowanej usługi albo reguły `niri-tty` uruchamia `niri-x11`
-(niżej). Log: `journalctl -b -u niri-tty@$USER`. Gdy po wyjściu z niri
+(niżej). Co się udało, a co nie i dlaczego: `~/.cache/niri-tty.log`;
+komunikaty samego niri: `sudo journalctl -b -u niri-tty@$USER` (bez `sudo`
+zwykły użytkownik nie widzi logów usług systemowych, chyba że jest w grupie
+`adm` albo `systemd-journal`). Gdy po wyjściu z niri
 zostanie czarny ekran (np. przy `startx` bez menedżera logowania), wróć na
 tty z X albo logowaniem: `Ctrl+Alt+F1` / `F7`. Czy niri jest prawdziwy:
 `niri msg outputs` pokazuje nazwy monitorów (`DP-1`, `HDMI-A-1`), a nie
