@@ -1,0 +1,15 @@
+singleton Colors 1.0 Colors.qml
+singleton TooltipState 1.0 TooltipState.qml
+singleton PowerState 1.0 PowerState.qml
+singleton MprisState 1.0 MprisState.qml
+singleton AudioState 1.0 AudioState.qml
+singleton RecState 1.0 RecState.qml
+singleton SysState 1.0 SysState.qml
+singleton NetworkState 1.0 NetworkState.qml
+singleton NiriState 1.0 NiriState.qml
+singleton Type 1.0 Type.qml
+singleton Space 1.0 Space.qml
+singleton Tab 1.0 Tab.qml
+SectionHead 1.0 SectionHead.qml
+singleton WmState 1.0 WmState.qml
+WmNiri 1.0 WmNiri.qml

@@ -1,0 +1,32 @@
+#!/bin/sh
+# Session programs for niri on Debian, started once by niri (spawn-at-startup
+# in config.kdl). No systemd user units, so everything starts here.
+
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# audio without systemd (same as xmonad/autostart)
+if [ ! -d /run/systemd/system ] && command -v pipewire >/dev/null &&
+   ! pgrep -x pipewire >/dev/null; then
+    pipewire & sleep 0.5
+    wireplumber &
+    pipewire-pulse &
+fi
+
+# wallpaper daemon (awww, formerly swww); without one the background is the
+# overview backdrop colour
+if command -v awww-daemon >/dev/null; then
+    pgrep -x awww-daemon >/dev/null || setsid -f awww-daemon >/dev/null 2>&1
+elif command -v swww-daemon >/dev/null; then
+    pgrep -x swww-daemon >/dev/null || setsid -f swww-daemon >/dev/null 2>&1
+fi
+
+# bar, launcher, notifications, OSD, lock screen, polkit agent
+pgrep -f "quickshell -p $HOME/.config/niri/quickshell" >/dev/null ||
+    setsid -f quickshell -p "$HOME/.config/niri/quickshell" >/dev/null 2>&1
+
+# Slack in the tray, once the bar's tray is up
+command -v slack >/dev/null && setsid -f slack-autostart >/dev/null 2>&1
+exit 0

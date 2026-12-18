@@ -1,0 +1,20 @@
+singleton DashboardState 1.0 DashboardState.qml
+DashboardWindow 1.0 DashboardWindow.qml
+QuickControls 1.0 QuickControls.qml
+CalendarWidget 1.0 CalendarWidget.qml
+TriggerStrip 1.0 TriggerStrip.qml
+WallpaperSection 1.0 WallpaperSection.qml
+MediaSection 1.0 MediaSection.qml
+WeatherWidget 1.0 WeatherWidget.qml
+PowerMenu 1.0 PowerMenu.qml
+NotificationCenter 1.0 NotificationCenter.qml
+ClipboardHistory 1.0 ClipboardHistory.qml
+singleton YtMusicState 1.0 YtMusicState.qml
+singleton ClipboardState 1.0 ClipboardState.qml
+singleton AppVolState 1.0 AppVolState.qml
+AppMixer 1.0 AppMixer.qml
+DisplaySection 1.0 DisplaySection.qml
+PowerSection 1.0 PowerSection.qml
+AudioSection 1.0 AudioSection.qml
+singleton SettingsState 1.0 SettingsState.qml
+singleton NightLight 1.0 NightLight.qml

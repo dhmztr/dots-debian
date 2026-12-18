@@ -321,6 +321,36 @@ zapisuje `~/.cache/startsession-niri.log`: sesję logind, uprawnienia do
 `/dev/dri` i komunikaty niri. Czy niri jest prawdziwy: `niri msg outputs`
 pokazuje nazwy monitorów (`DP-1`, `HDMI-A-1`), a nie `winit`.
 
+### Konfig niri (`niri/`)
+
+Port konfiguracji niri i paska z nix-dots. `install.sh` linkuje `niri/` jako
+`~/.config/niri` (stary katalog trafia do `*.bak-<data>`):
+
+- `niri/config.kdl`: jak w nix-dots, poza: dwa Delle P2723D obok siebie
+  (`HDMI-A-1` po lewej, `HDMI-A-2` po prawej; gdy odwrotnie, zamień
+  `position x=`), bez przypięcia renderowania do GPU laptopa, floorp zamiast
+  librewolfa (`Mod+Q` i reguły okien), `Mod+Alt+W` restartuje pasek.
+- `niri/autostart`: uruchamiany raz przez niri zamiast usług systemd z NixOS:
+  pipewire (bez systemd), `awww-daemon`/`swww-daemon` jeśli są, quickshell,
+  Slack w trayu (`slack-autostart`).
+- `niri/quickshell/`: pasek, launcher (`Mod+R`, `Mod+Shift+Enter`) i
+  powiadomienia, jako osobny config (`quickshell -p ~/.config/niri/quickshell`),
+  więc nie miesza się z paskiem xmonada. Względem nix-dots: na pasku jest Slack
+  (licznik powiadomień od Slacka od ostatniego fokusu, klik otwiera Slacka);
+  nie ma dashboardu z górnej krawędzi, panelu głośności z prawej, ekranu
+  blokady, menedżera plików, overview, OSD ani okna polkit; terminal to
+  wezterm, zasilanie przez `loginctl`.
+- `screenrec` i `ocr-clip` pod Waylandem używają `wf-recorder`/`grim`/`slurp`/
+  `wl-copy` (pod X jak dotąd).
+
+Opcjonalnie: `cargo install --path ~/dots-debian/tools/qs-tools` (szybszy
+indeks launchera i CPU na pasku; bez tego launcher używa
+`scripts/qs-apps.py`), `sudo apt install wl-clipboard grim slurp wf-recorder jq`
+(nagrywanie, OCR). `niri-vt` po zmianie trzeba zainstalować ponownie
+(`sudo install -m755 ~/dots-debian/bin/niri-vt /usr/local/sbin/niri-vt`), żeby
+niri widział `~/.local/bin`. Kolory paska: `~/.cache/wallust/colors.json`
+(wallust), bez niego domyślna paleta.
+
 ### niri z xinitrc (`bin/niri-x11`)
 
 niri to kompozytor Waylanda. Uruchomiony z `xinitrc` (pod X, np. z
