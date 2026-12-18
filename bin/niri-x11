@@ -3,17 +3,46 @@
 # then runs nested, as one X11 window. Without a window manager that window
 # opens at a default size (a quarter of the monitor) and gets no keyboard
 # focus, so niri looks dead. This waits for the window, makes it cover the
-# screen and gives it the focus. The X session ends together with niri.
+# screen, gives it the focus and puts the pointer in it. The X session ends
+# together with niri.
 #
-#   exec "$HOME/.local/bin/niri-x11"      (in the xinitrc, instead of exec niri)
+#   exec "$HOME/.local/bin/niri-x11"                       (in the xinitrc)
+#   NIRI_X11_TIMEOUT=60 exec "$HOME/.local/bin/niri-x11"   (test run: niri
+#                                   quits by itself after 60 s, no reboot)
 #
-# Needs xdotool. Nested niri is a test mode (slower, no tty switching, no
-# output setup of its own); the real thing is `niri-session` from a tty.
-command -v niri >/dev/null || { echo "niri-x11: niri is not installed" >&2; exit 1; }
-command -v xdotool >/dev/null || exec niri "$@"   # no xdotool: at least start it
+# Every run writes ~/.cache/niri-x11.log: input devices, keyboard layout,
+# which window has the focus, and niri's own output. Read it after a run in
+# which the keyboard did nothing.
+#
+# Inside the window niri's Mod key is Alt, not Super (mod-key-nested in
+# config.kdl changes that). Needs xdotool. Nested niri is a test mode (slower,
+# no tty switching, no output setup of its own); the real thing is
+# `niri-session` from a tty.
+log="${XDG_CACHE_HOME:-$HOME/.cache}/niri-x11.log"
+mkdir -p "$(dirname "$log")"
+: > "$log"
+note() { printf '%s %s\n' "$(date +%T)" "$*" >> "$log"; }
 
-niri "$@" &
+command -v niri >/dev/null || { note "niri is not installed"; exit 1; }
+note "DISPLAY=$DISPLAY WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-} $(niri --version 2>&1)"
+{
+    echo "--- xinput list"; xinput list 2>&1
+    echo "--- setxkbmap -query"; setxkbmap -query 2>&1
+} >> "$log"
+if ! command -v xdotool >/dev/null; then
+    note "xdotool missing: niri starts without resizing / focus"
+    exec niri "$@" >> "$log" 2>&1
+fi
+
+echo "--- niri output" >> "$log"
+niri "$@" >> "$log" 2>&1 &
 pid=$!
+
+# a test run that ends by itself: no keyboard needed to get out
+if [ -n "${NIRI_X11_TIMEOUT:-}" ]; then
+    (sleep "$NIRI_X11_TIMEOUT"; note "timeout: stopping niri"; kill "$pid" 2>/dev/null) &
+fi
+
 win=
 for _ in $(seq 100); do        # up to 20 s for the window to show up
     win=$(xdotool search --onlyvisible --pid "$pid" 2>/dev/null | head -n1)
@@ -22,7 +51,23 @@ for _ in $(seq 100); do        # up to 20 s for the window to show up
     kill -0 "$pid" 2>/dev/null || break
     sleep 0.2
 done
+
+focus() {
+    xdotool windowfocus "$win" 2>/dev/null
+    note "focus: $(xdotool getwindowfocus 2>/dev/null) (niri window: $win)"
+}
 if [ -n "$win" ]; then
-    xdotool windowmove "$win" 0 0 windowsize "$win" 100% 100% windowfocus --sync "$win"
+    note "window $win ($(xdotool getwindowname "$win" 2>/dev/null))"
+    xdotool windowmove "$win" 0 0 windowsize "$win" 100% 100%
+    # the pointer inside the window as well: with no focus set, X sends the
+    # keys to the window under the pointer
+    xdotool mousemove --window "$win" 200 200 2>/dev/null
+    focus
+    # niri may still be mapping when the first focus lands: set it again
+    sleep 1; focus
+    sleep 2; focus
+else
+    note "no niri window found"
 fi
 wait "$pid"
+note "niri exited ($?)"
