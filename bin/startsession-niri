@@ -12,9 +12,9 @@
 #                                              removed before niri starts, niri
 #                                              is killed after 60 s, then X
 #   rm ~/.config/startsession-niri             back to X
-# If niri fails (exits non-zero), the X session starts too. niri gets the GPU
-# and input devices from logind (TakeControl) itself, so the stock script's
-# TakeControl / xss-lock / X helpers are not run in niri mode.
+# If niri fails (exits non-zero), the X session starts too. niri itself runs
+# on its own VT through bin/niri-vt (root, via a NOPASSWD sudo rule: see that
+# file), so the stock script's TakeControl / xss-lock / X helpers are not run.
 # Every run writes ~/.cache/startsession-niri.log.
 
 orig=${STARTSESSION_ORIG:-/usr/bin/startsession}
@@ -39,20 +39,10 @@ note "== session ${XDG_SESSION_ID:-?} seat ${XDG_SEAT:-?} vt ${XDG_VTNR:-?}" \
     ls -l /dev/dri
 } >>"$log" 2>&1
 
-niri=$(command -v niri) || { note "niri not in PATH ($PATH): X session"; exec "$orig" "$@"; }
-
-export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=niri XDG_SESSION_DESKTOP=niri
-cmd=("$niri")
-# A trial run is killed after $limit s (KILL 5 s later if TERM is ignored),
-# so a dead keyboard never needs a power cycle.
-[ -n "$limit" ] && cmd=(timeout -k 5 "$limit" "${cmd[@]}")
-# Session bus for the apps niri starts; the timeout sits inside it so niri
-# itself gets the signal.
-command -v dbus-run-session >/dev/null && cmd=(dbus-run-session -- "${cmd[@]}")
-
+vt=${NIRI_VT:-/usr/local/sbin/niri-vt}
 start=$(date +%s)
-note "run: ${cmd[*]}"
-"${cmd[@]}" </dev/null >>"$log" 2>&1
+note "run: sudo -n $vt $limit"
+sudo -n "$vt" $limit </dev/null >>"$log" 2>&1
 rc=$?
 note "niri exit $rc after $(($(date +%s) - start)) s"
 
