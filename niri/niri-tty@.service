@@ -1,0 +1,36 @@
+# niri on its own tty (tty8) with a real logind session, started from an X
+# session (bin/niri-tty, called from the xinitrc). niri then drives the GPU
+# and every monitor itself instead of running as one X11 window.
+# The same pattern display managers and kiosk compositors (cage) use: PAMName
+# opens a session on TTYPath, logind hands it the seat once tty8 is in front.
+#
+# install (once, as root; README "niri na własnym tty"):
+#   install -m644 niri/niri-tty@.service /etc/systemd/system/
+#   install -m644 niri/50-niri-tty.rules /etc/polkit-1/rules.d/
+#   systemctl daemon-reload
+# start: systemctl start niri-tty@$USER   (the polkit rule lets that user)
+[Unit]
+Description=niri on tty8 for %i
+After=systemd-user-sessions.service getty@tty8.service
+Conflicts=getty@tty8.service
+
+[Service]
+Type=simple
+User=%i
+WorkingDirectory=~
+PAMName=login
+TTYPath=/dev/tty8
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty8
+UtmpMode=user
+Environment=XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=niri
+# bring tty8 to the front first ("+": as root), so the session is active
+# and logind lets niri open the GPU and the input devices
+ExecStartPre=+/usr/bin/chvt 8
+# login shell: ~/.profile sets PATH (~/.local/bin) and the rest
+ExecStart=/bin/sh -lc 'exec niri --session'
