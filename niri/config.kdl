@@ -17,17 +17,21 @@ spawn-at-startup "swayidle" "-w" \
 prefer-no-csd
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 
-// Two Dell P2723D side by side. If they come out swapped, swap the x
-// positions (connector names: `niri msg outputs`).
+// wezterm: always --always-new-process. Without it `wezterm` hands the window
+// to an already running instance (e.g. one left from the X session), and the
+// window opens there instead of in niri.
+
+// Two Dell P2723D side by side: HDMI-A-2 on the left, HDMI-A-1 on the right
+// (connector names: `niri msg outputs`).
 output "HDMI-A-1" {
     mode "2560x1440"
-    position x=0 y=0
+    position x=2560 y=0
     scale 1
 }
 
 output "HDMI-A-2" {
     mode "2560x1440"
-    position x=2560 y=0
+    position x=0 y=0
     scale 1
 }
 
@@ -89,9 +93,9 @@ binds {
     MOD+G            hotkey-overlay-title="Toggle gaming mode"                { spawn-sh "quickshell -p ~/.config/niri/quickshell ipc call gaming toggle"; }
 
     // ── Launch apps ──────────────────────────────────────────────────
-    MOD+RETURN       hotkey-overlay-title="Terminal (wezterm)"                { spawn-sh "wezterm"; }
-    MOD+B            hotkey-overlay-title="System monitor (btop)"             { spawn-sh "wezterm start --class btop -- btop"; }
-    MOD+C            hotkey-overlay-title="Calculator (qalc)"                 { spawn-sh "wezterm start --class qalc -- qalc"; }
+    MOD+RETURN       hotkey-overlay-title="Terminal (wezterm)"                { spawn-sh "wezterm start --always-new-process"; }
+    MOD+B            hotkey-overlay-title="System monitor (btop)"             { spawn-sh "wezterm start --always-new-process --class btop -- btop"; }
+    MOD+C            hotkey-overlay-title="Calculator (qalc)"                 { spawn-sh "wezterm start --always-new-process --class qalc -- qalc"; }
     MOD+Q            hotkey-overlay-title="Browser (floorp)"                  { spawn-sh "floorp"; }
     MOD+R            hotkey-overlay-title="App launcher"                      { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-launcher\""; }
     MOD+SHIFT+RETURN hotkey-overlay-title="Quick run"                        { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-quickrun\""; }
