@@ -92,7 +92,7 @@ binds {
     MOD+RETURN       hotkey-overlay-title="Terminal (wezterm)"                { spawn-sh "wezterm"; }
     MOD+B            hotkey-overlay-title="System monitor (btop)"             { spawn-sh "wezterm start --class btop -- btop"; }
     MOD+C            hotkey-overlay-title="Calculator (qalc)"                 { spawn-sh "wezterm start --class qalc -- qalc"; }
-    MOD+Q            hotkey-overlay-title="Browser"                           { spawn-sh "qutebrowser || firefox-esr"; }
+    MOD+Q            hotkey-overlay-title="Browser (floorp)"                  { spawn-sh "floorp"; }
     MOD+R            hotkey-overlay-title="App launcher"                      { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-launcher\""; }
     MOD+SHIFT+RETURN hotkey-overlay-title="Quick run"                        { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-quickrun\""; }
     MOD+E            hotkey-overlay-title="Files"                             { spawn-sh "echo x > \"$XDG_RUNTIME_DIR/qs-fm\""; }
@@ -298,12 +298,12 @@ window-rule {
 }
 
 window-rule {
-    // desktop Bitwarden app + librewolf extension popup (title arrives after
-    // open, but app-id "librewolf" + the Extension title is enough to float it)
+    // desktop Bitwarden app + floorp extension popup (title arrives after
+    // open, but app-id "floorp" + the Extension title is enough to float it)
     match app-id=r#"(?i)bitwarden"#
-    match app-id=r#"librewolf"# title=r#"(?i)bitwarden"#
-    match app-id=r#"librewolf"# title=r#"Extension:"#
-    // niri open-floating only fires at map time; the librewolf extension popup
+    match app-id=r#"floorp"# title=r#"(?i)bitwarden"#
+    match app-id=r#"floorp"# title=r#"Extension:"#
+    // niri open-floating only fires at map time; the floorp extension popup
     // maps with an empty title so it can't be auto-floated. The size clamp still
     // applies dynamically → press MOD+T to float it (centered at 420x640).
     open-floating true
@@ -314,7 +314,7 @@ window-rule {
 }
 
 window-rule {
-    match app-id=r#"librewolf"#
+    match app-id=r#"floorp"#
     match app-id=r#"vesktop"#
     match app-id=r#"obsidian$"#
     exclude title=r#"Bitwarden"#
@@ -324,7 +324,7 @@ window-rule {
 
 window-rule {
     match title=r#".*(Open|Save|Select).*"#
-    exclude app-id=r#"librewolf"#
+    exclude app-id=r#"floorp"#
     exclude app-id=r#"vesktop"#
     // These rules match on TITLE, and unlike open-floating (map time only) the
     // size clamp below re-applies whenever a title changes. wezterm's title is
@@ -341,7 +341,7 @@ window-rule {
 
 window-rule {
     match title=r#".*File.*"#
-    exclude app-id=r#"librewolf"#
+    exclude app-id=r#"floorp"#
     exclude app-id=r#"vesktop"#
     // same reason as the rule above: a live terminal title must not be clamped
     exclude app-id=r#"^org\.wezfurlong\.wezterm$"#
@@ -366,7 +366,7 @@ window-rule {
 
 window-rule {
     match title=r#".*(Dialog|Properties|Preferences|Settings|Rename).*"#
-    exclude app-id=r#"librewolf"#
+    exclude app-id=r#"floorp"#
     exclude app-id=r#"vesktop"#
     open-floating true
 }
