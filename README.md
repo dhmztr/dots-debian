@@ -55,8 +55,9 @@ sudo apt install xserver-xorg-core xserver-xorg-input-libinput xinit \
 
 ## 0.1 quickshell (budowanie ze źródeł)
 
-Debian nie ma quickshella w repo. Budowa tylko z X11 (bez Wayland/Hyprland,
-PAM, polkit, greetd), więc zależności są małe:
+Debian nie ma quickshella w repo. Budowa z X11 i Waylandem (pasek niri
+potrzebuje Wayland, PipeWire, powiadomień, sieci i Bluetooth), bez
+Hyprlanda, PAM, polkit i greetd:
 
 ```sh
 sudo apt install git cmake ninja-build pkg-config g++ \
@@ -64,17 +65,18 @@ sudo apt install git cmake ninja-build pkg-config g++ \
   qt6-declarative-private-dev qt6-shadertools-dev spirv-tools \
   libcli11-dev libdrm-dev libxcb1-dev \
   qml6-module-qtquick qml6-module-qtqml-workerscript qml6-module-qtcore \
-  qml6-module-qtquick-window qt6-svg-plugins
+  qml6-module-qtquick-window qt6-svg-plugins \
+  libwayland-dev wayland-protocols qt6-wayland-dev qt6-wayland-private-dev \
+  libpipewire-0.3-dev
 
 git clone https://github.com/quickshell-mirror/quickshell ~/src/quickshell
 cd ~/src/quickshell
 git checkout v0.3.0      # przetestowana wersja (ta sama co w nixpkgs)
 cmake -GNinja -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
   -DCMAKE_INSTALL_PREFIX=/usr/local \
-  -DUSE_JEMALLOC=OFF -DCRASH_HANDLER=OFF -DWAYLAND=OFF -DHYPRLAND=OFF \
-  -DSCREENCOPY=OFF -DI3=OFF -DSERVICE_PIPEWIRE=OFF -DSERVICE_PAM=OFF \
-  -DSERVICE_POLKIT=OFF -DSERVICE_GREETD=OFF -DSERVICE_NOTIFICATIONS=OFF \
-  -DBLUETOOTH=OFF -DNETWORK=OFF
+  -DUSE_JEMALLOC=OFF -DCRASH_HANDLER=OFF -DHYPRLAND=OFF \
+  -DSCREENCOPY=OFF -DI3=OFF -DSERVICE_PAM=OFF \
+  -DSERVICE_POLKIT=OFF -DSERVICE_GREETD=OFF
 cmake --build build
 sudo cmake --install build
 quickshell --version
