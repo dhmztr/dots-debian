@@ -16,7 +16,7 @@ Item {
     readonly property string diskLabel: Math.round(SysState.diskUsedGiB) + "/" + Math.round(SysState.diskSizeGiB) + "G"
     readonly property real   gpuPct:    SysState.gpuPct
 
-    Process { id: btopProc; command: ["sh", "-c", "wezterm start --class btop -- btop"]; running: false }
+    Process { id: btopProc; command: ["sh", "-c", "wezterm start --always-new-process --class btop -- btop"]; running: false }
 
     // hover expands `flyout` - horizontal usage bars aligned to each ring
     property bool statsHovered: false
