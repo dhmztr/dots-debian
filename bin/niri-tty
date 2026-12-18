@@ -1,0 +1,24 @@
+#!/bin/sh
+# Real niri from an X login (the xinitrc): instead of running niri nested in
+# an X11 window (bin/niri-x11: one output, no monitors of its own), start it
+# on tty8 through systemd (niri/niri-tty@.service) and wait. niri then sees
+# every monitor separately. The X session stays behind on its own tty while
+# niri runs and ends after niri quits (back to the login screen).
+#
+#   exec "$HOME/.local/bin/niri-tty"        (in the xinitrc)
+#
+# Needs the unit and the polkit rule installed once (README). Without them
+# it falls back to niri-x11. Log: journalctl -b -u niri-tty@$USER
+unit="niri-tty@$(id -un).service"
+if ! systemctl cat "$unit" >/dev/null 2>&1; then
+    echo "niri-tty: $unit is not installed, running niri in a window" >&2
+    exec niri-x11 "$@"
+fi
+if ! systemctl start "$unit"; then
+    echo "niri-tty: could not start $unit (polkit rule installed?)" >&2
+    exec niri-x11 "$@"
+fi
+# keep the X session (and so this login) alive while niri runs
+while systemctl is-active --quiet "$unit"; do
+    sleep 2
+done
